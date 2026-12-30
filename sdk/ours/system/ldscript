@@ -1,0 +1,57 @@
+/* From the Ndless SDK (public domain), changed for NspireTools: works with older linkers, and the lists of
+   things to do at the start and the end have names. */
+ENTRY(_start)
+
+SECTIONS {
+	.text 0x0 : {
+		_start = .;
+		*crt0.o(.text)
+		*(.text)
+		KEEP(*(.text.crtn))
+		*(.text.*)
+		. = ALIGN(4);
+		__nt_init_start = .;
+		KEEP(*(SORT_BY_INIT_PRIORITY(.preinit_array.*)))
+		KEEP(*(.preinit_array))
+		KEEP(*(SORT_BY_INIT_PRIORITY(.init_array.*)))
+		KEEP(*(.init_array))
+		__nt_init_end = .;
+		__nt_fini_start = .;
+		KEEP(*(SORT_BY_INIT_PRIORITY(.fini_array.*)))
+		KEEP(*(.fini_array))
+		__nt_fini_end = .;
+	}
+
+	.got : {
+		*(.got.plt*)
+		*(.got)
+		LONG(0xFFFFFFFF)
+	}
+
+	.data : {
+		*(.rodata*)
+		*(.gnu.linkonce.r.*)
+		*(.data*)
+		KEEP(*(.genzehn))
+	}
+
+	.ARM.extab : { KEEP(*(.ARM.extab* .gnu.linkonce.armextab.*)) }
+	.ARM.exidx : {
+		__exidx_start = .;
+		KEEP(*(.ARM.exidx* .gnu.linkonce.armexidx.*))
+		__exidx_end = .;
+	}
+
+	.eh_frame : { KEEP(*(.eh_frame)) }
+
+	.bss : {
+		__bss_start = .;
+		__bss_start__ = .;
+		*(.bss*)
+		*(COMMON)
+		. = ALIGN(4);
+		__bss_end__ = .;
+		_end = .;
+		end = .;
+	}
+}

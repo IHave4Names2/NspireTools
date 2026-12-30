@@ -1,0 +1,16 @@
+name: It works on my calculator
+description: Tell others what you tried on a real one
+body:
+  - type: input
+    id: calc
+    attributes:
+      label: Calculator, OS version and Ndless version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What works, and what does not?
+      placeholder: "The shell starts at power-on. Game X runs well, game Y is too slow."
+    validations:
+      required: true

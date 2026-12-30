@@ -1,0 +1,10 @@
+ClrHome
+Output(10,20,"BOTTOM
+Pause 
+AxesOff
+ClrDraw
+Text(150,10,"CE GAME"
+Pxl-On(100,200,RED
+0→Xmin:264→Xmax:0→Ymin:164→Ymax
+Line(0,0,264,164,1,BLUE
+Circle(130,80,40,RED

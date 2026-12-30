@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Formatting
+        run: test -z "$(gofmt -l .)"
+      - run: go vet .
+      - run: go test -timeout 20m .
+
+  # builds and runs programs with the real GCC for ARM. A problem here does not hold up a release
+  sdk:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib zlib1g-dev
+      - run: go test -timeout 20m -run SDK -v .
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Build
+        run: go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools.exe .
+      - name: Let the app check itself
+        shell: pwsh
+        run: |
+          $p = Start-Process .\NspireTools.exe -ArgumentList '--check' -Wait -PassThru
+          if ($p.ExitCode -ne 42) { throw "the self check gave $($p.ExitCode)" }
+          exit 0
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NspireTools
+          path: NspireTools.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: The tag and the app must have the same version
+        run: grep -qF "const version = \"${TAG#v}\"" update.go
+      - uses: actions/download-artifact@v7
+        with:
+          name: NspireTools
+      - run: sha256sum NspireTools.exe > SHA256.txt
+      - name: Attach the app to the release
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "NspireTools ${TAG#v}" --generate-notes
+          gh release upload "$TAG" NspireTools.exe SHA256.txt --clobber

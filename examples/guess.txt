@@ -1,0 +1,15 @@
+// Guess the number, in TI-BASIC. Type -> for the STO arrow.
+ClrHome
+randInt(1,100)->N
+0->T
+Disp "GUESS 1 TO 100"
+Repeat G=N
+Input "GUESS?",G
+T+1->T
+If G<N
+Disp "TOO LOW"
+If G>N
+Disp "TOO HIGH"
+End
+Disp "RIGHT! TRIES:"
+Disp T

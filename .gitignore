@@ -1,0 +1,20 @@
+# built files
+*.exe
+*.tns
+*.part
+/ti2tns
+/nspiretools
+/NspireTools
+runner/player.elf
+runner/lua/prelude.h
+
+# only for your own computer, see tnsHeaderKey in luadoc.go
+headerkey_local.go
+
+# system files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/

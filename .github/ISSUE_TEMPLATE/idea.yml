@@ -1,0 +1,10 @@
+name: Idea
+description: Something the app or the shell should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what for?
+    validations:
+      required: true

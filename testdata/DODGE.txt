@@ -1,0 +1,29 @@
+ClrHome
+Menu("DODGE!","PLAY",1,"HELP",2,"QUIT",3
+Lbl 2
+ClrHome
+Disp "MOVE WITH ARROWS","DODGE THE Os
+Pause 
+Lbl 1
+ClrHome
+8→X:0→S:1→R
+randInt(1,16→C
+Repeat R=8 and C=X
+Output(R,C," 
+R+1→R
+If R>8:Then
+1→R:randInt(1,16→C:S+1→S
+End
+Output(R,C,"O
+getKey→K
+If K=24 or K=26:Then
+Output(8,X," 
+X+(K=26 and X<16)-(K=24 and X>1→X
+End
+Output(8,X,"X
+Output(1,1,S
+End
+Disp "GAME OVER"
+Input "NAME?",Str1
+Disp "HI "+Str1
+Lbl 3

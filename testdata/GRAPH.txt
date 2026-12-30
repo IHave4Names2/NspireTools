@@ -1,0 +1,23 @@
+AxesOff
+ClrDraw
+0→Xmin:94→Xmax:0→Ymin:62→Ymax
+For(I,0,60,6
+Line(0,I,I,62
+End
+Circle(60,30,20
+Text(1,40,"SCORE: ",42,"  θ
+Text(⁻1,50,2,"BIG
+Pxl-On(5,5
+For(I,0,94
+Pt-On(I,30+10sin(I/8
+End
+If pxl-Test(5,5
+Text(20,60,"abc xyz 0123456789"
+StorePic 1
+ClrDraw
+RecallPic 1
+Pause 
+AxesOn 
+ZStandard
+"X²-5→Y1
+DispGraph

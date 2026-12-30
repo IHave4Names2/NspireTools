@@ -1,0 +1,66 @@
+0→T
+{0,0,0→L1
+Fill(5,L1
+If sum(L1)=15
+T+1→T
+{2,2→dim([B]
+3→[B](1,2
+If [B](1,2)=3 and [B](2,2)=0
+T+1→T
+If (3>2)+(1=1)=2
+T+1→T
+2→A:3→B
+If 2AB=12 and A(B+1)=8 and AB²=18
+T+1→T
+""→Str2
+"ABC"→Str3
+For(I,1,3
+sub(Str3,I,1)+Str2→Str2
+End
+If Str2="CBA "
+Then
+0→T
+End
+If length(Str2)=3
+T+1→T
+5
+If Ans=5
+T+1→T
+{4,5,6
+If Ans(2)=5
+T+1→T
+If 1:T+1→T
+While 1
+T+1→T
+If T>8
+Goto X
+End
+Lbl X
+If T=9
+T+1→T
+round(2.3456,2
+If Ans=2.35
+T+1→T
+If 5/2=2.5 xor 0
+T+1→T
+If fnInt(X²,X,0,3)=9 and abs(nDeriv(X²,X,3)-6)<.001
+T+1→T
+1→θ
+Repeat θ>3 or getKey
+θ+1→θ
+End
+If θ=4
+T+1→T
+DS<(θ,5
+0→T
+Fix 2
+Disp T,1.5,"X-Y","A:B
+Float
+Input A
+Prompt B,C
+Disp A+B+C
+Text(0,0,"OK
+Input Str1
+expr(Str1→D
+Disp D
+1/0

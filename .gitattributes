@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.bin binary
+*.8xp binary
+*.8xg binary
+*.8xl binary
+*.8xv binary
+*.syso binary
+*.res binary
+*.ico binary
+*.png binary
+runner/lua/l*.c linguist-vendored
+runner/lua/l*.h linguist-vendored
+runner/lua/font.h linguist-generated
