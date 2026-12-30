@@ -68,6 +68,7 @@ func TestSDKBuild(t *testing.T) {
 		if err != nil {
 			t.Errorf("%s: %v %s", name, err, out)
 		}
+		alsoInApp(t, name, tns, docs)
 		return string(out)
 	}
 	one := func(name, file, src string, easy bool) (*sdkResult, error) {
@@ -113,6 +114,26 @@ int main() {
 `, false)))
 	if b, _ := os.ReadFile(filepath.Join(docs, "cpplib.sav.tns")); len(b) != 4 || b[0] != 101 {
 		t.Error("C++ library", b)
+	}
+	// a crash in a file that GCC built names the line, also when a library function was called with a bad address
+	crash := must(one("crash", "crash.cpp", "#include <string.h>\n#include <nspiretools.h>\nint main() {\n\tclear(WHITE);\n\tchar *p = (char *)load;\n\tp = 0;\n\tstrcpy(p + 4, myself());\n\treturn 0;\n}\n", false))
+	if _, _, err := play(t, "crash", crash, "", 3*time.Second, nil); err == nil || !strings.Contains(err.Error(), "near line 7 of crash.cpp") {
+		t.Error("line of a crash", err)
+	}
+	// message boxes
+	box := must(one("box", "box.c", "#include <libndls.h>\nint main(void) {\n  int n = show_msgbox_2b(\"Title\", \"Do you want to play this game again, or go back to the menu?\", \"Again\", \"Menu\");\n  return n * 10;\n}\n", false))
+	if io, code, err := play(t, "box", box, "", 3*time.Second, func(io *simIO, d time.Duration) {
+		if b := io.message(); b != nil && d > 100*time.Millisecond {
+			if b.title != "Title" || len(b.buttons) != 2 || b.buttons[1] != "Menu" {
+				t.Error(b.title, b.buttons)
+			}
+			b.pick(io, 2)
+		}
+	}); err != nil || code != 20 {
+		t.Error("message box", code, err, io.frames.Load())
+	}
+	if b := os.Getenv("SHOTS"); b != "" {
+		os.WriteFile(filepath.Join(b, "box.tns"), box, 0o644)
 	}
 	// assembly
 	run("asm", must(one("asm", "asm.S", exampleAsm, false)), shot("sdk-asm"), "31:+1,0x1C,0x80", "40:-1,0,0")
@@ -294,4 +315,27 @@ func TestGCCZip(t *testing.T) {
 	if _, err := installGCC(context.Background(), filepath.Join(d, "nothing.zip"), to, nil); err == nil || !isFile(tc.tool("gcc")) {
 		t.Error("a bad zip must not take the old one away", err)
 	}
+}
+
+// alsoInApp runs the same program in the app's own tester, and leaves it with esc.
+func alsoInApp(t *testing.T, name string, tns []byte, docs string) {
+	t.Helper()
+	root := t.TempDir()
+	os.CopyFS(filepath.Join(root, "documents"), os.DirFS(docs))
+	io, code, err := play(t, name, tns, root, 8*time.Second, func(io *simIO, d time.Duration) {
+		v := uint32(0)
+		if d > 1200*time.Millisecond && d%(400*time.Millisecond) > 200*time.Millisecond {
+			v = 0x80
+		}
+		io.rows[0x1C/2].Store(v)
+		io.mu.Lock()
+		if io.box != nil {
+			io.box.answer = 1
+		}
+		io.mu.Unlock()
+	})
+	if err != nil {
+		t.Errorf("%s in the app: %q, %d pictures, printed %q", name, err, io.frames.Load(), io.out)
+	}
+	t.Logf("%s in the app: returned %d, %d pictures, %d colors, %.0f M instructions, printed %.80q", name, code, io.frames.Load(), io.differs(), float64(io.steps.Load())/1e6, io.out)
 }

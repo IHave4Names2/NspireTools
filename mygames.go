@@ -239,7 +239,7 @@ func (a *app) lookMine() {
 func (a *app) showMine(on bool) {
 	v := &a.mine
 	a.setPage(1)
-	v.open, a.sdk.open = on, false
+	v.open, a.sdk.open, a.test.open = on, false, false
 	a.focus = a.home()
 	if on {
 		a.readMine()
@@ -419,10 +419,12 @@ func (a *app) onCalc(g *myGame) bool {
 func (a *app) writeTabs(r rect4) rect4 {
 	c, l, v := a.c, a.l, &a.mine
 	x := r.x + 4
-	for i, t := range []string{"Code", "My games", "Ndless SDK"} {
-		on := i == map[bool]int{true: 1}[v.open]+map[bool]int{true: 2}[a.sdk.open]
+	for i, t := range []string{"Code", "My games", "Ndless SDK", "Test"} {
+		on := i == map[bool]int{true: 1}[v.open]+map[bool]int{true: 2}[a.sdk.open]+map[bool]int{true: 3}[a.test.open]
 		show := func() {
-			if i == 2 {
+			if i == 3 {
+				a.showTest()
+			} else if i == 2 {
 				a.showSDK()
 			} else {
 				a.showMine(i == 1)
@@ -603,8 +605,14 @@ func (a *app) minePage(r rect4) {
 	if a.button("mylabel", b(2, 1), "Label", "pen", one && v.sel.has, false) {
 		a.do(a.labelMine)
 	}
-	if a.button("myedit", rect4{x, bottom - 69, w, 18}, "Edit", "new", one && v.sel.hasSrc, false) {
+	if a.button("myedit", b(3, 0), "Edit", "new", one && v.sel.hasSrc, false) {
 		a.do(func() { a.openMine(v.sel) })
+	}
+	if a.button("mytest", b(3, 1), "Test", "calc", one && (v.sel.has || v.sel.hasSrc) && a.sdk.busy == "", false) {
+		a.do(a.testMine)
+	}
+	if a.over(b(3, 1)) {
+		a.hint = "Play it here, without the calculator (F6)"
 	}
 	send := "Send to calculator"
 	if len(l1) > 1 {

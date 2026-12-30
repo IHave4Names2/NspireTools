@@ -113,11 +113,18 @@ func (a *app) convertPage(r rect4) {
 	y += 18
 	a.saveTo(x, y, w)
 	bottom := in.y + in.h
-	half := (w - 4) / 2
-	if a.button("open", rect4{x, bottom - 23, half, 18}, "Folder", "folder", a.made != "", false) {
+	third := (w - 8) / 3
+	if a.button("open", rect4{x, bottom - 23, third, 18}, "Folder", "", a.made != "", false) {
 		a.do(func() { a.p.openFolder(a.made) })
 	}
-	a.sendButton("tocalc", rect4{x + half + 4, bottom - 23, w - half - 4, 18}, a.madeAll)
+	try := rect4{x + third + 4, bottom - 23, third, 18}
+	if a.button("trymade", try, "Test", "calc", len(a.madeAll) > 0, false) {
+		a.do(a.testMade)
+	}
+	if a.over(try) {
+		a.hint = "Play the converted game here, without the calculator"
+	}
+	a.sendButton("tocalc", rect4{x + 2*third + 8, bottom - 23, w - 2*third - 8, 18}, a.madeAll)
 	top := max(y+46, bottom-27-min(40, bottom-27-(y+46)))
 	if a.button("convert", rect4{x, top, w, max(18, bottom-28-top)}, "Convert", "play", true, true) {
 		a.do(a.convert)
@@ -331,6 +338,10 @@ func (a *app) convert() {
 
 func (a *app) writePage(r rect4) {
 	c, l := a.c, a.l
+	if a.test.open {
+		a.testPage(r)
+		return
+	}
 	if r = a.writeTabs(r); a.mine.open {
 		a.minePage(r)
 		return
@@ -428,8 +439,16 @@ func (a *app) writePage(r rect4) {
 	} else if a.inProject(a.srcFile) {
 		label = "Build"
 	}
-	if a.button("compile", rect4{x, top, w, max(18, bottom-28-top)}, label, "play", true, true) {
-		a.do(a.compile)
+	tw := w * 40 / 100
+	if a.button("compile", rect4{x, top, w - tw - 4, max(18, bottom-28-top)}, label, "play", true, true) {
+		a.do(func() { a.test.next = false; a.compile() })
+	}
+	test := rect4{x + w - tw, top, tw, max(18, bottom-28-top)}
+	if a.button("test", test, "Test", "calc", a.sdk.busy == "", false) {
+		a.do(a.testCode)
+	}
+	if a.over(test) {
+		a.hint = "Compile it and play it here, without the calculator (F6)"
 	}
 
 	in = a.panel(rect4{r.x, r.y + r.h - logH, r.w - 2, logH - 2}, "Compiler")
@@ -463,7 +482,7 @@ func (a *app) changeLanguage(n language) {
 
 func (a *app) newProgram() {
 	a.keepSource(func() {
-		a.mine.open, a.sdk.open = false, false
+		a.mine.open, a.sdk.open, a.test.open = false, false, false
 		if a.srcFile, a.far = "", nil; a.lang == langText {
 			a.lang = langC
 		}
@@ -497,7 +516,7 @@ func (a *app) openThen(f string, then func()) {
 	}
 	a.setPage(1)
 	a.keepSource(func() {
-		a.mine.open, a.sdk.open = false, false
+		a.mine.open, a.sdk.open, a.test.open = false, false, false
 		a.lang, a.srcFile, a.far = langOf(f), f, nil
 		a.code.set(strings.ToValidUTF8(string(b), "?"))
 		a.name.set(titleOf(f))
@@ -616,6 +635,7 @@ func (a *app) compileNow() {
 	name, text, folder := a.programName(), a.code.String(), a.target()
 	path, lines, ok := a.build(a.lang, name, text, dir, folder, a.prefs.luaShell)
 	if !ok {
+		a.test.next = false
 		a.msgs.set(lines...)
 		a.finished(false, "")
 		if l := lines[0].line; l > 0 {
@@ -635,7 +655,9 @@ func (a *app) compileNow() {
 		tail += " It needs Ndless."
 	}
 	a.msgs.set(append([]note{{text: head, kind: 1}, {text: tail}}, lines...)...)
-	a.finished(true, folder)
+	if !a.tested(path, "code") {
+		a.finished(true, folder)
+	}
 }
 
 // build compiles a program and writes the .tns into folder. When it fails, the first line says why.
@@ -682,6 +704,8 @@ func (a *app) showHelp() {
 		v.set(note{text: shellHelp})
 	} else if a.page == 2 {
 		v.set(note{text: calcHelp})
+	} else if a.test.open {
+		v.set(note{text: testHelp})
 	} else if a.mine.open {
 		v.set(note{text: mineHelp})
 	} else if a.sdk.open || a.lang == langText {

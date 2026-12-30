@@ -1,5 +1,11 @@
 # Changes
 
+## 2.15.0
+- Test, a new tab on the Write page: play a program in the app before it goes on the calculator. Test buttons are on Code (F6), My games, Ndless SDK and the Convert page, and Open runs any .tns with a program for Ndless or a Lua game.
+- The tester shows the calculator's screen, takes the PC's keyboard and has the touchpad and keys to click. It can pause, start again, fill the window and save pictures. Saves go into a folder of the app.
+- When a program crashes there, the message says why and, for C and C++, near which line. A click goes to that line.
+- The app's file has its version in the name.
+
 ## 2.14.4
 - Fixed "multiple definition of malloc", "nothing defines _sbrk" and "nothing defines _fini" when building with the real GCC, above all C++.
 - C++ objects with a big alignment work with the calculator's memory.

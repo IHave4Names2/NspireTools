@@ -811,6 +811,9 @@ func (s *sdk) build(ctx context.Context, j *sdkJob, say func(string)) (*sdkResul
 		if !j.planned {
 			a = append(a, "-I", slash(j.dir))
 		}
+		if !asm || k != "s" {
+			a = append(a, "-g1") // the tester shows lines; nothing of it gets into the .tns
+		}
 		a = append(a, s.include()...)
 		if j.easy && k == "c" {
 			a = append(a, "-include", "nspiretools.h")
@@ -1026,6 +1029,8 @@ func (s *sdk) build(ctx context.Context, j *sdkJob, say func(string)) (*sdkResul
 	if j.pack.name == "" {
 		j.pack.name = j.name
 	}
-	r.tns, err = elfToZehn(b, j.pack)
+	if r.tns, err = elfToZehn(b, j.pack); err == nil {
+		keepPlaces(r.tns, elfPlaces(b))
+	}
 	return r, err
 }

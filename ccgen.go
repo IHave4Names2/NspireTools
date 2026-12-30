@@ -64,6 +64,8 @@ type gen struct {
 	freeze  bool
 	lib     map[string]int
 	libSize int
+	lines   []simPlace // for the tester
+	in      string
 }
 
 type opTarget struct{ depth, off int }
@@ -963,6 +965,9 @@ func (g *gen) stmt(n *node) {
 	if n == nil {
 		return
 	}
+	if n.op != "block" && n.line > 0 {
+		g.lines = append(g.lines, simPlace{g.libSize + 4 + 4*len(g.code), n.line, g.in})
+	}
 	switch n.op {
 	case "block":
 		for _, s := range n.list {
@@ -1094,6 +1099,8 @@ func (g *gen) choose(n *node) {
 
 func (g *gen) function(f *csym) {
 	f.off = len(g.code) * 4
+	g.in = f.name
+	g.lines = append(g.lines, simPlace{g.libSize + 4 + f.off, f.line, f.name})
 	g.depth, g.named, g.ret = 0, map[string]int{}, g.label()
 	g.wall = len(g.code)
 	// the busiest variables get registers
@@ -1244,6 +1251,7 @@ type ccResult struct {
 	err         string
 	warnings    []ccErr
 	code, total int
+	lines       []simPlace
 }
 
 // compileC turns C source into a program for the calculator.
@@ -1294,7 +1302,7 @@ func compileC(src string, read func(string) (string, bool)) (res ccResult) {
 	if err != nil {
 		panic(*err)
 	}
-	return ccResult{program: out, rel: rel, warnings: c.warns, code: len(g.code) * 4, total: len(out)}
+	return ccResult{program: out, rel: rel, warnings: c.warns, code: len(g.code) * 4, total: len(out), lines: g.lines}
 }
 
 // cPrelude is what every C program can use without #include. The functions are in runner/clib.c.

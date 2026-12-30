@@ -13,6 +13,7 @@ A Windows app for putting games on the **TI-Nspire CX II**: convert them, write 
 **Write**
 - An editor with a built-in compiler for C, Lua and TI-BASIC. Nothing else to install.
 - C++, ARM assembly and whole Ndless SDK projects, built with GCC. The SDK is inside; GCC (the free Arm GNU Toolchain) is downloaded once from Arm.
+- Test plays a program right in the app, with the PC's keyboard, before it goes on the calculator. When it crashes, the message names the line.
 - My games lists every program you made and sends them to the calculator.
 
 **Calculator**
@@ -26,12 +27,13 @@ A Windows app for putting games on the **TI-Nspire CX II**: convert them, write 
 |---|---|
 | ![Convert page](docs/images/convert.png) | ![Write page](docs/images/write.png) |
 | ![Calculator page](docs/images/calculator.png) | ![Shell page](docs/images/shell-page.png) |
+| ![Test page](docs/images/test.png) | |
 
 The games in the pictures are examples and are not included. The pictures of the calculator's screen come from a simulator.
 
 ## Get it
 
-1. Download `NspireTools.exe` from [Releases](../../releases/latest).
+1. Download `NspireTools-v....exe` (the newest version) from [Releases](../../releases/latest).
 2. Open it. There is no installer.
 
 Windows may say that it does not know the app, because it is not signed by a paid certificate. If you got the file from this page, choose **More info**, then **Run anyway**. You can also build it yourself, see below.
@@ -62,7 +64,7 @@ You need a current version of [Go](https://go.dev), and nothing else.
 
 ```
 go test .
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.15.0.exe .
 ```
 
 On Windows, in PowerShell, leave out `GOOS=windows GOARCH=amd64`. On Linux and macOS, `go build` gives a command-line converter and compiler.
@@ -79,7 +81,7 @@ The project's own code is under the [MIT License](LICENSE). These parts have the
 | `clibs/clibs.8xg`, the CE C libraries by the CE-Programming team | [LGPL 3](clibs/LGPL-3.0.txt) |
 | Lua 5.1 in `runner/lua/`, by Lua.org, PUC-Rio | MIT, text in `runner/lua/lua.h` |
 | `sdk.zip`: the Ndless SDK, nSDL, nspire-io, zlib and FreeType, for building with GCC | MPL 1.1, LGPL 2.1, LGPL 3, zlib, FTL; the texts are in `licences/` inside of the file |
-| `zehnelf.go`, `sdk/ours/` (follow the Ndless SDK) | [MPL 1.1](LICENSES/MPL-1.1.html), start code public domain |
+| `zehnelf.go`, `simcpu.go`, `simsys.go`, `sdk/ours/` (follow the Ndless SDK) | [MPL 1.1](LICENSES/MPL-1.1.html), start code public domain |
 | Font pictures in `runner/lua/font.h`, from Liberation and DejaVu | [Font licenses](runner/lua/FONT-LICENSES.txt) |
 
 Thanks to the people behind Ndless, Luna, libnspire, n-link, nspirelink, nspire-driver, CEmu, the CE toolchain and the Hackspire wiki, who worked out how these calculators tick. Details are in [How it works](docs/HOW-IT-WORKS.md).

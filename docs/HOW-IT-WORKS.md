@@ -18,6 +18,13 @@ The shell writes the names of all games it finds to `ndless/cartridge.list.tns`,
 The pictures in `art/` are original drawings of what each game is about, without characters or logos of the games. `python3 art/build.py` draws them again (needs Pillow), and `art.go` finds them by title.
 `runner/sim.c` runs the shell and other programs made here on a PC, with pretend files and keys. It was written with the simulator only, so reports from real calculators are welcome.
 
+## The tester
+The Test tab runs the finished `.tns` itself. `simcpu.go` is the processor (ARMv5TE and Thumb), the memory and the hardware that programs for Ndless touch:
+screen, keys, touchpad, timers, clock. `simsys.go` loads a program the way Ndless does and answers its system calls: files, memory, message boxes and
+Ndless' own functions. Nothing of TI's system is included, so programs that draw or calculate with TI's functions stop with a message that names the function.
+Files live in the `test` folder of the app's data, and a name cannot lead out of it. Lua documents are played by the app's own Lua engine.
+`simwhere.go` finds the line of a crash: the built-in compiler hands over its line table, and GCC writes one with `-g1`, which does not end up in the `.tns`.
+
 ## The link to the calculator
 `usb_windows.go` opens the calculator through WinUSB, the general driver Windows gives a CX II by itself. `calclink.go` speaks its language,
 `calcpage.go` is the page. Only one program can have the calculator at a time, so close TI's software and browser tabs that are connected to it.
@@ -86,14 +93,14 @@ Nothing in the game is changed. `on.save` and `on.restore` use a file `NAME.sav.
 - Assembly games that use TI system routines this player does not have. Its menu lists the missing routine numbers.
 
 ## Updating
-Download the newer `NspireTools.exe` and press **Update** in the app you already have. It looks in the Downloads folder and otherwise
+Download the newer `NspireTools-v....exe` and press **Update** in the app you already have. It looks in the Downloads folder and otherwise
 asks for the file; dropping the file on the window works too. The new version is tried first, then takes the place of the old one
 and opens again with your file list. Older copies of the app and the file you downloaded are deleted afterwards (Settings, General turns that off). Files you added and converted are not touched. The app never goes online by itself.
 For a new release, raise `version` in `update.go` and the four numbers in `res/app.rc`; see CONTRIBUTING.md.
 
 ## Building
     go test .
-    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools.exe .
+    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.15.0.exe .
 On Linux or macOS `go build` gives a command-line version; `-compile game.c` runs the compiler.
 The calculator-side players are prebuilt in `runner/player.bin`, `runner/ceplayer.bin`, `runner/clib.bin` and `runner/luaplayer.bin`; `python3 runner/build.py` rebuilds them (clang and lld).
 `gcc runner/plat_host.c runner/ti.c runner/z80.c -o host` makes a version that runs on a PC for testing

@@ -455,6 +455,16 @@ func wndProc(hwnd, msg, wp, lp uintptr) uintptr {
 		w.skip = wp == keySpace && (w.a.modal != nil || w.a.focus != "code" && w.a.focus != "name" && w.a.focus != "stitle" && w.a.focus != "sname") && w.a.focus != "entry"
 		w.send(withMods(input{key: int(wp)}))
 		return 0
+	case 0x101, 0x105: // a key goes up
+		if w.a != nil && w.a.test.open {
+			w.send(input{keyUp: int(wp)})
+		}
+		return 0
+	case 0x08: // another window has the keyboard now
+		if w.a != nil && w.a.test.open && !w.busy {
+			w.send(input{blur: true})
+		}
+		return 0
 	case 0x102:
 		r := rune(wp)
 		if r >= 0xD800 && r < 0xDC00 {

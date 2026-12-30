@@ -339,7 +339,7 @@ func (a *app) editPicked() {
 
 func (a *app) openFar(f *farFile) {
 	a.setPage(1)
-	a.mine.open, a.sdk.open = false, false
+	a.mine.open, a.sdk.open, a.test.open = false, false, false
 	a.lang, a.srcFile, a.far = f.lang, "", f
 	a.code.set(f.text)
 	a.name.set(titleOf(f.path))

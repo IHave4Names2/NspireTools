@@ -96,7 +96,9 @@ func compileSource(l language, title, src, dir string) (out []byte, msgs []srcNo
 		if m := authorRe.FindStringSubmatch(src); m != nil {
 			by = asciiOnly(m[1])
 		}
-		return buildZehnBy(clibBin, title, by, r.program, r.rel...), msgs
+		out = buildZehnBy(clibBin, title, by, r.program, r.rel...)
+		keepPlaces(out, r.lines)
+		return out, msgs
 	case langLua:
 		if e := checkLua(src); e != nil {
 			return nil, []srcNote{{e.line, e.msg, true}}

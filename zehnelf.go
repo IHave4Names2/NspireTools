@@ -111,11 +111,11 @@ func elfToZehn(file []byte, z zehnInfo) ([]byte, error) {
 		add(1, uint32(got.Addr))
 	}
 	for _, s := range f.Sections {
+		if s.Type != elf.SHT_REL && s.Type != elf.SHT_RELA || int(s.Info) >= len(f.Sections) || f.Sections[s.Info].Flags&elf.SHF_ALLOC == 0 {
+			continue // the tables for the tester do not go into the program
+		}
 		if s.Type == elf.SHT_RELA {
 			return nil, errors.New("this kind of relocation is not known (RELA)")
-		}
-		if s.Type != elf.SHT_REL || int(s.Info) >= len(f.Sections) || f.Sections[s.Info].Flags&elf.SHF_ALLOC == 0 {
-			continue
 		}
 		b, err := s.Data()
 		if err != nil {

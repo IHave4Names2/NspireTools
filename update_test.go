@@ -71,7 +71,7 @@ func TestLeftovers(t *testing.T) {
 	}
 	exe := put(home, "NspireTools.exe", version)
 	gone := []string{put(d, "NspireTools.exe", version), put(d, "NspireTools (1).exe", "2.10.0"), put(d, "nspiretools (12).exe", "2.0.0"), put(d, "TI2TNS.exe", "1.2.0"),
-		put(d, "NspireTools - Copy.exe", "2.9.0"), put(home, "NspireTools (2).exe", "2.8.0"), put(other, "download.exe", version)}
+		put(d, "NspireTools - Copy.exe", "2.9.0"), put(home, "NspireTools (2).exe", "2.8.0"), put(other, "download.exe", version), put(d, "NspireTools-2.13.0.exe", "2.13.0"), put(d, "NspireTools-v2.12.0 (1).exe", "2.12.0")}
 	keep := []string{exe, put(d, "NspireTools (3).exe", "99.0.0"), put(d, "NspireTools (4).exe", ""), put(d, "NspireTools-source.zip", "1.0.0"), put(d, "NspireToolsHelper.exe", "1.0.0"), put(d, "other.exe", "1.0.0"), put(other, "NspireTools.exe", "1.0.0")}
 	l := leftovers(exe, gone[6], d, home, d)
 	if len(l) != len(gone) {

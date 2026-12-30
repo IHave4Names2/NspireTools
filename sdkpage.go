@@ -58,7 +58,7 @@ func (a *app) bigDir() string {
 
 func (a *app) showSDK() {
 	a.setPage(1)
-	a.mine.open, a.sdk.open = false, true
+	a.mine.open, a.sdk.open, a.test.open = false, true, false
 	a.sdk.read = false
 	a.focus = a.home()
 	if a.sdk.tc == nil {
@@ -294,6 +294,7 @@ func (a *app) compileGCC() {
 	w.folder = a.target()
 	src := a.srcFile
 	w.fail = func(why note) {
+		a.test.next = false
 		a.finished(false, "")
 		if why.line > 0 && why.file == "" {
 			a.code.goTo(why.line)
@@ -315,7 +316,9 @@ func (a *app) compileGCC() {
 		if text != *examples[lang] {
 			a.remember(src, path, text, lang, name)
 		}
-		a.finished(true, a.codeMade)
+		if !a.tested(path, "code") {
+			a.finished(true, a.codeMade)
+		}
 	}
 	a.runGCC(w)
 }
@@ -413,6 +416,7 @@ func (a *app) buildPlan(dir string, w gccWork) {
 	v.name, v.msg = w.name, note{}
 	w.fail = func(why note) {
 		v.msg = note{text: "Not built. Click a message to go to the place.", kind: 2}
+		a.test.next = false
 		a.finished(false, "")
 		if !v.open && why.line > 0 && samePath(why.file, a.srcFile) {
 			a.code.goTo(why.line)
@@ -425,6 +429,7 @@ func (a *app) buildPlan(dir string, w gccWork) {
 		a.code.mark = 0
 		if len(paths) == 0 {
 			v.msg = note{text: "Built the library.", kind: 1}
+			a.test.next = false
 			a.finished(true, dir)
 			return
 		}
@@ -434,7 +439,9 @@ func (a *app) buildPlan(dir string, w gccWork) {
 		}
 		a.codeMade, a.codeFile = filepath.Dir(paths[0]), paths[0]
 		a.remember(projectMark(dir), paths[0], "", langProject, w.name)
-		a.finished(true, a.codeMade)
+		if !a.tested(paths[0], "sdk") {
+			a.finished(true, a.codeMade)
+		}
 	}
 	a.runGCC(w)
 }
@@ -534,7 +541,7 @@ func (a *app) mineGCC(g *myGame, text, folder string) {
 // goToNote opens the place a message is about.
 func (a *app) goToNote(n note) {
 	if n.file == "" || samePath(n.file, a.srcFile) {
-		a.mine.open, a.sdk.open = false, false
+		a.mine.open, a.sdk.open, a.test.open = false, false, false
 		a.code.goTo(n.line)
 		a.focus = "code"
 		return
@@ -754,7 +761,7 @@ func (a *app) sdkPage(r rect4) {
 		} else if i < len(v.files) {
 			f := filepath.Join(v.proj, filepath.FromSlash(v.files[i]))
 			if samePath(f, a.srcFile) { // it is open already, perhaps with changes
-				a.mine.open, a.sdk.open = false, false
+				a.mine.open, a.sdk.open, a.test.open = false, false, false
 				a.focus = "code"
 				return
 			}
@@ -847,8 +854,15 @@ func (a *app) sdkPage(r rect4) {
 		if !free {
 			label = "Stop"
 		}
-		if a.button("sdkbuild", rect4{x, bottom - 88, w, 20}, label, "play", v.proj != "" || !free, true) {
-			a.do(a.buildProject)
+		tw := w * 40 / 100
+		if a.button("sdkbuild", rect4{x, bottom - 88, w - tw - 4, 20}, label, "play", v.proj != "" || !free, true) {
+			a.do(func() { a.test.next = false; a.buildProject() })
+		}
+		if a.button("sdktest", rect4{x + w - tw, bottom - 88, tw, 20}, "Test", "calc", v.proj != "" && free, false) {
+			a.do(a.testProject)
+		}
+		if a.over(rect4{x + w - tw, bottom - 88, tw, 20}) {
+			a.hint = "Build the project and play it here, without the calculator (F6)"
 		}
 		if a.button("sdkfolder", b(3, 0), "Folder", "folder", v.proj != "", false) {
 			a.do(func() { a.p.openFolder(v.proj) })

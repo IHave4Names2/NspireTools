@@ -911,7 +911,7 @@ func (a *app) shellCode() {
 	src := shellSource(a.shell.name.String(), a.l)
 	a.keepSource(func() {
 		a.setPage(1)
-		a.mine.open, a.sdk.open = false, false
+		a.mine.open, a.sdk.open, a.test.open = false, false, false
 		a.lang, a.srcFile, a.far = langC, "", nil
 		a.code.set(src)
 		a.name.set("Cartridge")

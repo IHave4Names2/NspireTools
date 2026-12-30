@@ -45,17 +45,20 @@ jobs:
           go-version: stable
           cache: false
       - name: Build
-        run: go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools.exe .
+        shell: bash
+        run: |
+          v=$(sed -n 's/^const version = "\(.*\)"$/\1/p' update.go)
+          go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o "NspireTools-v$v.exe" .
       - name: Let the app check itself
         shell: pwsh
         run: |
-          $p = Start-Process .\NspireTools.exe -ArgumentList '--check' -Wait -PassThru
+          $p = Start-Process (Get-Item NspireTools-v*.exe).FullName -ArgumentList '--check' -Wait -PassThru
           if ($p.ExitCode -ne 42) { throw "the self check gave $($p.ExitCode)" }
           exit 0
       - uses: actions/upload-artifact@v6
         with:
           name: NspireTools
-          path: NspireTools.exe
+          path: NspireTools-v*.exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -73,8 +76,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: NspireTools
-      - run: sha256sum NspireTools.exe > SHA256.txt
+      - run: sha256sum NspireTools-v*.exe > SHA256.txt
       - name: Attach the app to the release
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "NspireTools ${TAG#v}" --generate-notes
-          gh release upload "$TAG" NspireTools.exe SHA256.txt --clobber
+          gh release upload "$TAG" NspireTools-v*.exe SHA256.txt --clobber

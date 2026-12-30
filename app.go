@@ -15,7 +15,7 @@ const (
 	keyBack, keyTab, keyEnter, keyEsc, keySpace         = 8, 9, 13, 27, 32
 	keyPageUp, keyPageDown, keyEnd, keyHome             = 33, 34, 35, 36
 	keyLeft, keyUp, keyRight, keyDown, keyDelete        = 37, 38, 39, 40, 46
-	keyF1, keyF5, keyF11                                = 0x70, 0x74, 0x7A
+	keyF1, keyF5, keyF6, keyF7, keyF11                  = 0x70, 0x74, 0x75, 0x76, 0x7A
 	keyPlus, keyMinus, keyNumPlus, keyNumMinus, keyNum0 = 0xBB, 0xBD, 0x6B, 0x6D, 0x60
 )
 
@@ -27,6 +27,8 @@ type input struct {
 	key              int
 	r                rune
 	ctrl, shift, alt bool
+	keyUp            int  // a key was let go
+	blur             bool // another window has the keyboard now
 }
 
 type platform interface {
@@ -168,6 +170,7 @@ type app struct {
 	sdk   sdkView
 	calc  calcView
 	shell shellView
+	test  testView
 	box   inbox
 }
 
@@ -279,6 +282,9 @@ func (a *app) store() { a.saveSettings(a.settings) }
 
 // scaleFor picks how many screen pixels one drawn pixel takes.
 func (a *app) scaleFor(w, h int) int {
+	if a.test.big && a.modal == nil { // the real pixels, so that the calculator's fit as often as possible
+		return 1
+	}
 	s := max(2, h/450)
 	for s > 1 && (w/s < 560 || h/s < 330) {
 		s--
@@ -373,6 +379,17 @@ func (a *app) say(title, text string) { a.ask(title, text, []string{"OK"}, nil) 
 func (a *app) draw() {
 	c, l := a.c, a.l
 	a.order, a.hint = a.order[:0], ""
+	if t := &a.test; a.page != 1 || !t.open {
+		a.stopTest()
+		t.big = false
+	} else if t.big {
+		a.testBig()
+		a.keys()
+		if a.modal != nil {
+			a.drawModal()
+		}
+		return
+	}
 	c.fill(0, 0, c.w, c.h, l.bg)
 	for y := 26; y < c.h; y += 6 { // graph paper dots
 		for x := 8; x < c.w-6; x += 6 {
@@ -397,13 +414,15 @@ func (a *app) draw() {
 	c.fill(5, c.h-13, c.w-10, 13, l.bar)
 	h := a.hint
 	if h == "" && a.prefs.tips {
-		h = [pages]string{"Drag files anywhere into this screen.   Ctrl+Tab other page   F11 window   Ctrl +/- size", "F5 compile   Ctrl+S save   Ctrl+Z undo   F1 help   Ctrl+Tab other page   F11 window   Ctrl +/- size",
+		h = [pages]string{"Drag files anywhere into this screen.   Ctrl+Tab other page   F11 window   Ctrl +/- size", "F5 compile   F6 test   Ctrl+S save   Ctrl+Z undo   F1 help   Ctrl+Tab other page   F11 window   Ctrl +/- size",
 			"Enter open   Backspace up   F2 rename   Delete   F5 refresh   Ctrl+A all   Ctrl+Tab other page",
 			"Drag a game or a picture here   Ctrl+Z undo   Ctrl+S save   F1 help   Ctrl+Tab other page"}[a.page]
-		if a.page == 1 && a.sdk.open {
-			h = "Enter open   F5 build the project   F1 help   Ctrl+Tab other page   F11 window"
+		if a.page == 1 && a.test.open {
+			h = "F5 again   F6 pause   F4 big screen   F7 back   F8 picture   F2 menu   F3 doc   Home on   F1 help"
+		} else if a.page == 1 && a.sdk.open {
+			h = "Enter open   F5 build the project   F6 test it   F1 help   Ctrl+Tab other page   F11 window"
 		} else if a.page == 1 && a.mine.open {
-			h = "Enter edit   Ctrl+click pick more   Delete remove   F1 help   Ctrl+Tab other page   F11 window"
+			h = "Enter edit   F6 test   Ctrl+click pick more   Delete remove   F1 help   Ctrl+Tab other page   F11 window"
 		}
 	}
 	c.text(12, c.h-10, fit(h, (c.w-24)/cellW, false), l.barDim)
@@ -442,9 +461,15 @@ func (a *app) keys() { // shortcuts for the whole app
 	case a.page == 1 && a.mine.open && (k == keyF5 || in.ctrl && k == 'S'):
 		a.mine.looked = time.Time{}
 	case a.page == 1 && a.sdk.open && k == keyF5:
-		a.do(a.buildProject)
+		a.do(func() { a.test.next = false; a.buildProject() })
 	case k == keyF5 && a.page == 1:
-		a.do(a.compile)
+		a.do(func() { a.test.next = false; a.compile() })
+	case k == keyF6 && a.page == 1 && a.mine.open:
+		a.do(a.testMine)
+	case k == keyF6 && a.page == 1 && a.sdk.open:
+		a.do(a.testProject)
+	case k == keyF6 && a.page == 1:
+		a.do(a.testCode)
 	case k == keyF5 && a.page == 2:
 		a.do(a.refreshCalc)
 	case a.page == 3 && in.ctrl && (k == 'Z' || k == 'Y'):
@@ -501,6 +526,9 @@ func (a *app) home() string {
 	}
 	if a.page == 1 && a.sdk.open {
 		return "sdkfiles"
+	}
+	if a.page == 1 && a.test.open {
+		return "test"
 	}
 	return [pages]string{"add", "code", "calc", "sgames"}[a.page]
 }
