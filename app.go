@@ -166,12 +166,13 @@ type app struct {
 	codeMade string
 	codeFile string
 
-	mine  mineView
-	sdk   sdkView
-	calc  calcView
-	shell shellView
-	test  testView
-	box   inbox
+	mine   mineView
+	sdk    sdkView
+	calc   calcView
+	shell  shellView
+	test   testView
+	blocks blockView
+	box    inbox
 }
 
 const pages = 4
@@ -419,6 +420,8 @@ func (a *app) draw() {
 			"Drag a game or a picture here   Ctrl+Z undo   Ctrl+S save   F1 help   Ctrl+Tab other page"}[a.page]
 		if a.page == 1 && a.test.open {
 			h = "F5 again   F6 pause   F4 big screen   F7 back   F8 picture   F2 menu   F3 doc   Home on   F1 help"
+		} else if a.page == 1 && !a.sdk.open && !a.mine.open && a.showsBlocks() {
+			h = "F5 compile   F6 test   Ctrl+Z undo   Delete   Ctrl+C / V copy   Enter fill in   Ctrl+up / down move   F1 help"
 		} else if a.page == 1 && a.sdk.open {
 			h = "Enter open   F5 build the project   F6 test it   F1 help   Ctrl+Tab other page   F11 window"
 		} else if a.page == 1 && a.mine.open {
@@ -529,6 +532,9 @@ func (a *app) home() string {
 	}
 	if a.page == 1 && a.test.open {
 		return "test"
+	}
+	if a.page == 1 && a.showsBlocks() {
+		return "blocks"
 	}
 	return [pages]string{"add", "code", "calc", "sgames"}[a.page]
 }

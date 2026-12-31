@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const version = "2.15.0"
+const version = "2.16.0"
 
 // Every build carries this text, so that an update file can be recognized without running it.
 // The app was called TI2TNS up to 1.3.0; the mark keeps that name so that those versions accept newer ones.

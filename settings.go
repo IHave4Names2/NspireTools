@@ -21,6 +21,7 @@ type prefs struct {
 	start                             int // page shown first: 0 the last one, 1 Convert, 2 Write, 3 Calculator, 4 Shell
 	screen                            int
 	combine, luaShell, tidy, gccC     bool
+	blocks                            bool // C programs are shown as blocks
 }
 
 func defaultPrefs() prefs {
@@ -30,7 +31,7 @@ func defaultPrefs() prefs {
 // switches gives every on/off choice its name in the settings file.
 func (p *prefs) switches() map[string]*bool {
 	return map[string]*bool{"numbers": &p.numbers, "colorcode": &p.colors, "autoindent": &p.autoIndent, "currentline": &p.currentLine, "blink": &p.blink,
-		"openafter": &p.openAfter, "sound": &p.sound, "reopen": &p.reopen, "updates": &p.updates, "tidy": &p.tidy, "tips": &p.tips, "askunsaved": &p.askUnsaved, "combine": &p.combine, "luashell": &p.luaShell, "gccforc": &p.gccC, "autoconnect": &p.autoConnect}
+		"openafter": &p.openAfter, "sound": &p.sound, "reopen": &p.reopen, "updates": &p.updates, "tidy": &p.tidy, "tips": &p.tips, "askunsaved": &p.askUnsaved, "combine": &p.combine, "luashell": &p.luaShell, "gccforc": &p.gccC, "blocks": &p.blocks, "autoconnect": &p.autoConnect}
 }
 
 func (a *app) applyPrefs() {
@@ -324,7 +325,7 @@ func (p *prefs) read(k, v string) bool {
 func (p *prefs) text() string {
 	var s strings.Builder
 	fmt.Fprintf(&s, "indent=%d\nstart=%d\nscreen=%d\n", p.indent, p.start, p.screen)
-	for _, k := range []string{"numbers", "colorcode", "autoindent", "currentline", "blink", "openafter", "sound", "reopen", "updates", "tidy", "tips", "askunsaved", "combine", "luashell", "gccforc", "autoconnect"} {
+	for _, k := range []string{"numbers", "colorcode", "autoindent", "currentline", "blink", "openafter", "sound", "reopen", "updates", "tidy", "tips", "askunsaved", "combine", "luashell", "gccforc", "blocks", "autoconnect"} {
 		fmt.Fprintf(&s, "%s=%d\n", k, b2u(*p.switches()[k]))
 	}
 	return s.String()

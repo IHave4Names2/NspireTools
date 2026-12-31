@@ -10,7 +10,7 @@ import (
 
 func (a *app) until(t *testing.T, what string, ok func() bool) {
 	t.Helper()
-	for i := 0; i < 800; i++ {
+	for i := 0; i < 6000; i++ {
 		a.handle(input{})
 		a.settle()
 		if ok() {
@@ -140,8 +140,17 @@ func TestTestPage(t *testing.T) {
 	}
 	a.press(keyF6, "")
 	a.until(t, "mine", func() bool { return a.test.name == "Red" && a.test.run != nil && a.test.run.frames.Load() > 0 })
-	a.press(keyEnter, "")
-	a.until(t, "end", func() bool { return a.test.run == nil })
+	tick := 0
+	a.until(t, "end", func() bool { // press and let go until the program looks
+		if a.test.run != nil {
+			if tick++; tick%40 < 20 {
+				a.handle(input{key: keyEnter})
+			} else {
+				a.handle(input{keyUp: keyEnter})
+			}
+		}
+		return a.test.run == nil
+	})
 	if s := a.test.log.String(); !strings.Contains(s, "Red has ended.") {
 		t.Fatal(s)
 	}

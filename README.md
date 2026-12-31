@@ -12,6 +12,7 @@ A Windows app for putting games on the **TI-Nspire CX II**: convert them, write 
 
 **Write**
 - An editor with a built-in compiler for C, Lua and TI-BASIC. Nothing else to install.
+- C with blocks: drag a program together, and switch between blocks and text at any time.
 - C++, ARM assembly and whole Ndless SDK projects, built with GCC. The SDK is inside; GCC (the free Arm GNU Toolchain) is downloaded once from Arm.
 - Test plays a program right in the app, with the PC's keyboard, before it goes on the calculator. When it crashes, the message names the line.
 - My games lists every program you made and sends them to the calculator.
@@ -27,7 +28,7 @@ A Windows app for putting games on the **TI-Nspire CX II**: convert them, write 
 |---|---|
 | ![Convert page](docs/images/convert.png) | ![Write page](docs/images/write.png) |
 | ![Calculator page](docs/images/calculator.png) | ![Shell page](docs/images/shell-page.png) |
-| ![Test page](docs/images/test.png) | |
+| ![Test page](docs/images/test.png) | ![C with blocks](docs/images/blocks.png) |
 
 The games in the pictures are examples and are not included. The pictures of the calculator's screen come from a simulator.
 
@@ -64,7 +65,7 @@ You need a current version of [Go](https://go.dev), and nothing else.
 
 ```
 go test .
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.15.0.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.16.0.exe .
 ```
 
 On Windows, in PowerShell, leave out `GOOS=windows GOARCH=amd64`. On Linux and macOS, `go build` gives a command-line converter and compiler.

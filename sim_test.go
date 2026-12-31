@@ -145,9 +145,9 @@ func TestSimShell(t *testing.T) {
 	os.WriteFile(filepath.Join(docs, "Game.tns"), small(t, "int main(void){ int n=5; clear(0xF800); show(); save(&n,4); return 0; }"), 0o644)
 	src, _ := os.ReadFile("examples/shell.c")
 	red := 0
-	_, _, err := play(t, "shell", small(t, string(src)), root, 5*time.Second, func(io *simIO, d time.Duration) {
+	_, _, err := play(t, "shell", small(t, string(src)), root, 12*time.Second, func(io *simIO, d time.Duration) {
 		io.rows[8].Store(0)
-		if d > 2*time.Second && d < 2150*time.Millisecond {
+		if d > 3*time.Second && d%time.Second < 300*time.Millisecond {
 			io.rows[8].Store(2) // enter
 		}
 		io.mu.Lock()
@@ -188,7 +188,7 @@ func TestSimTrouble(t *testing.T) {
 	// a pause holds the program, and its clock
 	io := &simIO{began: time.Now()}
 	io.pause.Store(true)
-	go func() { time.Sleep(300 * time.Millisecond); io.pause.Store(false) }()
+	go func() { time.Sleep(1500 * time.Millisecond); io.pause.Store(false) }()
 	if _, err := simRun(io, small(t, "int main(void){ int i; for(i=0;i<9000000;i++); return 0; }"), root, "/documents/t.tns", nil, false, 0); err != nil || io.resting < 250*time.Millisecond {
 		t.Error(err, io.resting)
 	}

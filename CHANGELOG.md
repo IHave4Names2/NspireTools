@@ -1,5 +1,9 @@
 # Changes
 
+## 2.16.0
+- C with blocks, on the Write page: put a program together by clicking or dragging blocks, and fill in the white places. It is the same program as the text, so you can switch between C and blocks at any time, and every C program can be opened as blocks.
+- In small windows the buttons of the Write page no longer cover each other.
+
 ## 2.15.0
 - Test, a new tab on the Write page: play a program in the app before it goes on the calculator. Test buttons are on Code (F6), My games, Ndless SDK and the Convert page, and Open runs any .tns with a program for Ndless or a Lua game.
 - The tester shows the calculator's screen, takes the PC's keyboard and has the touchpad and keys to click. It can pause, start again, fill the window and save pictures. Saves go into a folder of the app.

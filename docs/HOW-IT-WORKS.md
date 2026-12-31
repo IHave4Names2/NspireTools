@@ -34,6 +34,11 @@ Only the CX II family (USB 0451:E022) is supported, not older models. It cannot 
 `calcedit.go` opens one file of the calculator in the editor. In a document it exchanges only the Lua or Python program and checks that every
 other part still has the same bytes; after sending, it reads the file back and compares. The version before goes to `NspireTools/backups`.
 
+## Blocks
+"C with blocks" is another view of the C text, not another language. `blocks.go` reads the text into a tree and writes it back; `blockpage.go` draws it and
+changes the text through the editor, so undo, saving and compiling are the same. A program is only shown as blocks when writing it back would keep every
+character except spaces, line ends and braces. C without a block of its own is kept as it is, in a block with text.
+
 ## The compiler
 The window is drawn by the app itself in large pixels (`app.go`, `pages.go`, `canvas.go`, `textedit.go`; only `app_windows.go` is Windows code).
 It opens full screen; F11 switches to a normal window and Ctrl with + or - changes the pixel size. The two small calculators at the top
@@ -100,7 +105,7 @@ For a new release, raise `version` in `update.go` and the four numbers in `res/a
 
 ## Building
     go test .
-    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.15.0.exe .
+    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.16.0.exe .
 On Linux or macOS `go build` gives a command-line version; `-compile game.c` runs the compiler.
 The calculator-side players are prebuilt in `runner/player.bin`, `runner/ceplayer.bin`, `runner/clib.bin` and `runner/luaplayer.bin`; `python3 runner/build.py` rebuilds them (clang and lld).
 `gcc runner/plat_host.c runner/ti.c runner/z80.c -o host` makes a version that runs on a PC for testing

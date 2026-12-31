@@ -529,7 +529,7 @@ func TestSettings(t *testing.T) {
 			n++
 		}
 	}
-	if n+1 != len(a.prefs.switches()) { // the one for Lua is on the Write page
+	if n+2 != len(a.prefs.switches()) { // the ones for Lua and blocks are on the Write page
 		t.Error("switches not tested", n)
 	}
 	section(1)

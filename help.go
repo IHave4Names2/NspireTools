@@ -125,3 +125,36 @@ Capital letters matter. These can be typed instead of symbols:
 
 Programs with calculator colors such as BLUE get the color screen by themselves.
 `, sdkHelp, cppHelp, asmHelp}
+
+const blockHelp = `C WITH BLOCKS
+
+Every block is a line of C. The colored names on the left are kinds of blocks.
+
+  Add        click a block: it goes after the chosen one. Or drag it to its place
+  Fill in    click a white place and type, or choose from the list. Enter is done, Tab goes to the next place
+  Values     drag them onto a white place. With _ they take in what is there: _ + 1 on x makes x + 1
+  Move       drag a block. What is inside comes along. Ctrl+up and Ctrl+down move it by one
+  Delete     the Delete key, or drag it to the left. Ctrl+Z brings it back
+  Copy       Ctrl+C, Ctrl+X and Ctrl+V, Ctrl+D for a second one
+  F5 compiles, F6 tests it right here
+
+A GAME IN FIVE BLOCKS
+  1. New number x = 140, at the top of "when the program starts"
+  2. Forever
+  3. Inside of it: if key(LEFT), and inside of that: take 5 from x
+  4. Clear the screen, then disc at x 120
+  5. Show the picture, 33 ms a round. Without it the game shows nothing
+  Then press F6. Add another if for key(RIGHT).
+
+GOOD TO KNOW
+  A new number has to come before the blocks that use it. Outside of all functions it works everywhere.
+  "Is it the same" is written with two =, as in x == 5.
+  Words need quotes: "Hello". The app adds them when you type plain words with a space in between.
+  Your own functions are under Mine once they have a name.
+
+BLOCKS AND TEXT
+  Choose C to see the same program as text, and C with blocks to come back. You can write in both.
+  C that has no block of its own is shown as a block with the C text in it. Click it to change it.
+  The first change with blocks tidies the text: one line for each step, four spaces for each level.
+  All functions are explained in the help of C.
+`

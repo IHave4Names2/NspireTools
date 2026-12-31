@@ -364,10 +364,20 @@ func (a *app) writePage(r rect4) {
 		title = "* " + title
 	}
 	in := a.panel(ed, fit(title, (ed.w-90)/cellW, true))
+	later := func() {}
+	defer func() { later() }() // a block in the hand lies on top of everything
 	where := fmt.Sprintf("%d:%d", a.code.cur.l+1, a.code.cur.c+1)
+	if a.showsBlocks() {
+		where = "blocks"
+	}
 	c.text(ed.x+ed.w-8-cells(where)*cellW, ed.y+4, where, l.accText)
 	a.code.lang = a.lang
-	a.edit("code", in, a.code)
+	if a.showsBlocks() {
+		body := in
+		later = func() { a.blockPage(body) }
+	} else {
+		a.edit("code", in, a.code)
+	}
 
 	opt := a.panel(rect4{ed.x + ed.w + 7, r.y, side, ed.h}, map[bool]string{false: "Program", true: "On the calculator"}[a.far != nil])
 	if a.far != nil {
@@ -378,11 +388,37 @@ func (a *app) writePage(r rect4) {
 		return
 	}
 	x, y, w := opt.x+7, opt.y+5, opt.w-14
+	tight, langH := opt.h < 215, 12 // small windows have no room for the hints
+	if tight {
+		langH = 10
+	}
 	for _, i := range langOrder {
-		if a.choice(fmt.Sprint("lang", int(i)), rect4{x, y, w, 12}, langNames[i], a.lang == i, false) && a.lang != i {
-			a.do(func() { a.changeLanguage(i) })
+		if a.choice(fmt.Sprint("lang", int(i)), rect4{x, y, w, langH}, langNames[i], a.lang == i && !(i == langC && a.prefs.blocks), false) && (a.lang != i || i == langC) {
+			a.do(func() {
+				if i == langC {
+					a.setBlocks(false)
+				}
+				if a.lang != i {
+					a.changeLanguage(i)
+				}
+			})
 		}
-		y += 12
+		y += langH
+		if i == langC {
+			if a.choice("langblocks", rect4{x, y, w, langH}, "C with blocks", a.lang == i && a.prefs.blocks, false) {
+				a.do(func() {
+					a.setBlocks(true)
+					if a.lang != i {
+						a.changeLanguage(i)
+					}
+					a.focus = a.home()
+				})
+			}
+			if a.over(rect4{x, y, w, langH}) {
+				a.hint = "Put C programs together from blocks. The text stays the same program, and you can switch at any time"
+			}
+			y += langH
+		}
 	}
 	if a.lang == langLua {
 		if a.choice("luashell", rect4{x, y, w, 12}, "For the shell (Ndless)", a.prefs.luaShell, true) {
@@ -392,10 +428,16 @@ func (a *app) writePage(r rect4) {
 		y += 9
 	} else {
 		hint := langHints[a.lang]
+		if a.showsBlocks() {
+			hint = "The same C. Choose C to see the text."
+		}
 		if a.inProject(a.srcFile) {
 			hint = "Part of the project " + filepath.Base(a.sdk.proj) + "."
 		}
 		for _, t := range wrap(hint, w/cellW) {
+			if tight {
+				break
+			}
 			c.text(x, y+1, t, l.dim)
 			y += 9
 		}
@@ -712,6 +754,8 @@ func (a *app) showHelp() {
 		v.set(note{text: sdkHelp})
 	} else if a.far != nil && a.lang == langText {
 		v.set(note{text: calcHelp})
+	} else if a.showsBlocks() {
+		v.set(note{text: blockHelp})
 	} else {
 		v.set(note{text: helpText[a.lang]})
 	}
