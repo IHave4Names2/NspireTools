@@ -216,6 +216,9 @@ func (a *app) addFile(f string) {
 	if err != nil {
 		return
 	}
+	if !st.IsDir() && a.dropRom(f) {
+		return
+	}
 	if a.page == 3 && isPicture(f) {
 		a.usePicture(f)
 		return
@@ -742,6 +745,8 @@ func (a *app) showHelp() {
 	v := &textView{}
 	if a.page == 0 {
 		v.set(note{text: convertHelp})
+	} else if a.page == 4 {
+		v.set(note{text: emuHelp})
 	} else if a.page == 3 {
 		v.set(note{text: shellHelp})
 	} else if a.page == 2 {
@@ -1005,6 +1010,12 @@ OPENING AND EDITING
 
 SAVING TO THE COMPUTER
   Click a file and press Save to PC. Ctrl and Shift pick more than one.
+
+BACKUP
+  Back up saves every file and folder in one .zip on this computer, game saves too. Restore puts it back:
+  Only missing leaves everything that is on the calculator alone. Replace all puts the old versions over it.
+  Neither deletes anything else. The calculator's system and its settings are not part of a backup. After a full
+  reset, restore first and then install Ndless again.
 
 KEYS
   Enter          open a folder or a file

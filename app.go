@@ -172,10 +172,11 @@ type app struct {
 	shell  shellView
 	test   testView
 	blocks blockView
+	emu    emuView
 	box    inbox
 }
 
-const pages = 4
+const pages = 5
 
 var noText string
 var examples = [6]*string{&exampleC, &exampleLua, &exampleBasic, &noText, &exampleCpp, &exampleAsm}
@@ -408,6 +409,8 @@ func (a *app) draw() {
 		a.writePage(body)
 	case 2:
 		a.calcPage(body)
+	case 4:
+		a.emuPage(body)
 	default:
 		a.shellPage(body)
 	}
@@ -417,7 +420,8 @@ func (a *app) draw() {
 	if h == "" && a.prefs.tips {
 		h = [pages]string{"Drag files anywhere into this screen.   Ctrl+Tab other page   F11 window   Ctrl +/- size", "F5 compile   F6 test   Ctrl+S save   Ctrl+Z undo   F1 help   Ctrl+Tab other page   F11 window   Ctrl +/- size",
 			"Enter open   Backspace up   F2 rename   Delete   F5 refresh   Ctrl+A all   Ctrl+Tab other page",
-			"Drag a game or a picture here   Ctrl+Z undo   Ctrl+S save   F1 help   Ctrl+Tab other page"}[a.page]
+			"Drag a game or a picture here   Ctrl+Z undo   Ctrl+S save   F1 help   Ctrl+Tab other page",
+			"Up / down choose   Drag games here to send them   F1 help   Ctrl+Tab other page   F11 window"}[a.page]
 		if a.page == 1 && a.test.open {
 			h = "F5 again   F6 pause   F4 big screen   F7 back   F8 picture   F2 menu   F3 doc   Home on   F1 help"
 		} else if a.page == 1 && !a.sdk.open && !a.mine.open && a.showsBlocks() {
@@ -536,23 +540,29 @@ func (a *app) home() string {
 	if a.page == 1 && a.showsBlocks() {
 		return "blocks"
 	}
-	return [pages]string{"add", "code", "calc", "sgames"}[a.page]
+	return [pages]string{"add", "code", "calc", "sgames", "emus"}[a.page]
 }
 
-var pageNames = [pages]string{"Convert", "Write", "Calculator", "Shell"}
-var pageHints = [pages]string{"TI-83 and TI-84 games become .tns files", "make your own programs and games", "files on the TI-Nspire", "a menu for your games, with pictures"}
+var pageNames = [pages]string{"Convert", "Write", "Calculator", "Shell", "Emulators"}
+var pageHints = [pages]string{"TI-83 and TI-84 games become .tns files", "make your own programs and games", "files on the TI-Nspire", "a menu for your games, with pictures", "play the games of old consoles on the calculator"}
 
 func (a *app) topBar() {
 	c, l := a.c, a.l
 	c.fill(0, 0, c.w, 22, l.bar)
 	c.fill(0, 22, c.w, 1, l.barHi)
 	c.calculator(9, 3, l.front, map[bool]uint32{true: l.barHi, false: l.side}[l.side == l.bar], l.key)
-	c.text(26, 8, "NspireTools", l.barText)
 	x := 102
+	if c.w < 620 { // the tabs need the room
+		x = 27
+	} else {
+		c.text(26, 8, "NspireTools", l.barText)
+	}
 	for i, t := range pageNames {
 		on := a.page == i
 		if c.w < 790 && t == "Calculator" {
 			t = "Calc"
+		} else if c.w < 790 && t == "Emulators" {
+			t = "Emu"
 		}
 		r := rect4{x, 5, cells(t)*cellW + 28, 18}
 		if a.over(r) {

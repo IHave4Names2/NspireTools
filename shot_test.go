@@ -15,6 +15,7 @@ import (
 // a pretend window
 type fake struct {
 	clip, saveAs, folder string
+	link                 string
 	open                 []string
 	opened, quits, mins  int
 	beeps                int
@@ -27,7 +28,7 @@ func (f *fake) saveFile(t, n, filter, ext string) string        { return f.saveA
 func (f *fake) pickFolder(t string) string                      { return f.folder }
 func (f *fake) clipboard() string                               { return f.clip }
 func (f *fake) setClipboard(s string)                           { f.clip = s }
-func (f *fake) openFolder(p string)                             { f.opened++ }
+func (f *fake) openFolder(p string)                             { f.opened++; f.link = p }
 func (f *fake) wake()                                           { f.woke.Add(1) }
 func (f *fake) minimize()                                       { f.mins++ }
 func (f *fake) setFull(on bool)                                 { f.full = on }

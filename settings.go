@@ -18,7 +18,7 @@ type prefs struct {
 	openAfter, sound                  bool
 	reopen, updates, tips, askUnsaved bool
 	autoConnect                       bool
-	start                             int // page shown first: 0 the last one, 1 Convert, 2 Write, 3 Calculator, 4 Shell
+	start                             int // page shown first: 0 the last one, 1 Convert, 2 Write, 3 Calculator, 4 Shell, 5 Emulators
 	screen                            int
 	combine, luaShell, tidy, gccC     bool
 	blocks                            bool // C programs are shown as blocks
@@ -232,7 +232,7 @@ func (a *app) drawSettings(v *settingsView, done func(int)) {
 		sw("setcombine", "All BASIC in one .tns", "With a list to choose from", &p.combine)
 		sw("autoconnect", "Connect to the calculator by itself", "When it is plugged in and its page is open", &p.autoConnect)
 	case 3:
-		p.start = pick("start", "Start with", "", []string{"Last", "Convert", "Write", "Calc", "Shell"}, p.start)
+		p.start = pick("start", "Start with", "", []string{"Last", "Convert", "Write", "Calc", "Shell", "Emu"}, p.start)
 		sw("reopen", "Open my last program", "When the app starts", &p.reopen)
 		sw("askunsaved", "Ask about unsaved changes", "Before they would be lost", &p.askUnsaved)
 		sw("updates", "Look for updates", "Only in Downloads. Never goes online", &p.updates)

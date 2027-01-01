@@ -14,6 +14,8 @@ A Windows app for putting games on the **TI-Nspire CX II**: convert them, write 
 - An editor with a built-in compiler for C, Lua and TI-BASIC. Nothing else to install.
 - C with blocks: drag a program together, and switch between blocks and text at any time.
 - C++, ARM assembly and whole Ndless SDK projects, built with GCC. The SDK is inside; GCC (the free Arm GNU Toolchain) is downloaded once from Arm.
+- Emulators helps you get other people's emulators of old consoles, and puts them and your own games on the calculator. No emulators or games are included.
+- Back up saves every file of the calculator in one .zip, and Restore puts them back.
 - Test plays a program right in the app, with the PC's keyboard, before it goes on the calculator. When it crashes, the message names the line.
 - My games lists every program you made and sends them to the calculator.
 
@@ -65,7 +67,7 @@ You need a current version of [Go](https://go.dev), and nothing else.
 
 ```
 go test .
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.16.0.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.17.0.exe .
 ```
 
 On Windows, in PowerShell, leave out `GOOS=windows GOARCH=amd64`. On Linux and macOS, `go build` gives a command-line converter and compiler.

@@ -1,10 +1,11 @@
 # How NspireTools works
 
-A Windows program for the TI-Nspire CX II (it was called TI2TNS before version 2.0). It has four pages:
+A Windows program for the TI-Nspire CX II (it was called TI2TNS before version 2.0). It has five pages:
 - **Convert** turns TI-83 / TI-84 family programs and games into `.tns` files, and Lua games for the TI-Nspire into programs that the shell can start.
 - **Write programs (compiler)** is an editor that compiles C, Lua or TI-BASIC into a `.tns`. Nothing else needs to be installed.
 - **Calculator** connects to a TI-Nspire CX II with its USB cable: browse, send, save to the computer, rename, delete, make folders, take a picture of the screen.
 - **Shell** paints labels for games and puts a game shell on the calculator, where every game is a cartridge.
+- **Emulators** lists other people's emulators of old consoles and puts them on the calculator.
 
 ## The shell
 `examples/shell.c` is the program on the calculator. The app compiles it with its own compiler when Install is pressed, and Code opens it on the Write page. It looks through all folders for programs Ndless can start and shows them
@@ -17,6 +18,10 @@ It also holds the app's own pictures, which the shell matches with the names ins
 The shell writes the names of all games it finds to `ndless/cartridge.list.tns`, which is how the app knows them without reading them.
 The pictures in `art/` are original drawings of what each game is about, without characters or logos of the games. `python3 art/build.py` draws them again (needs Pillow), and `art.go` finds them by title.
 `runner/sim.c` runs the shell and other programs made here on a PC, with pretend files and keys. It was written with the simulator only, so reports from real calculators are welcome.
+
+## The Emulators page
+`emupage.go` has the list: where each emulator lives, how its download is called, where it goes and which games it takes. The app itself downloads nothing. The browser
+opens the link, and the page looks in Downloads. To add one, add an entry, and only if its maker or users say that it runs on a CX II leave `old` out.
 
 ## The tester
 The Test tab runs the finished `.tns` itself. `simcpu.go` is the processor (ARMv5TE and Thumb), the memory and the hardware that programs for Ndless touch:
@@ -105,7 +110,7 @@ For a new release, raise `version` in `update.go` and the four numbers in `res/a
 
 ## Building
     go test .
-    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.16.0.exe .
+    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.17.0.exe .
 On Linux or macOS `go build` gives a command-line version; `-compile game.c` runs the compiler.
 The calculator-side players are prebuilt in `runner/player.bin`, `runner/ceplayer.bin`, `runner/clib.bin` and `runner/luaplayer.bin`; `python3 runner/build.py` rebuilds them (clang and lld).
 `gcc runner/plat_host.c runner/ti.c runner/z80.c -o host` makes a version that runs on a PC for testing

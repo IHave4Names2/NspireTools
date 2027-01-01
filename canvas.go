@@ -291,6 +291,22 @@ var logos = [pages][]string{
 		".kdkykykykydk.",
 		"..kkkkkkkkkk..",
 	},
+	{ // a game controller
+		"..............",
+		"..............",
+		"..kkkk..kkkk..",
+		".kwwwwkkwwwwk.",
+		"kwwkwwwwwwrwwk",
+		"kwkkkwwwwrwrwk",
+		"kwwkwwkkwwrwwk",
+		"kwwwwwwwwwwwwk",
+		"kwwwwwwwwwwwwk",
+		"kwwwkkkkkkwwwk",
+		"kwwk......kwwk",
+		".kk........kk.",
+		"..............",
+		"..............",
+	},
 }
 
 func (c *canvas) logo(x, y, n int) {

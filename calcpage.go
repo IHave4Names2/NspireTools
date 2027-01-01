@@ -1078,6 +1078,22 @@ func (a *app) calcPage(r rect4) {
 			a.hint = "Give this game a picture for the shell"
 		}
 	}
+	if v.on {
+		bottom -= 22
+		b, back := rect4{x, bottom - 23, half, 18}, rect4{x + half + 4, bottom - 23, w - half - 4, 18}
+		if a.button("calcbackup", b, "Back up", "save", free, false) {
+			a.do(a.backUp)
+		}
+		if a.over(b) {
+			a.hint = "Save every file of the calculator in one .zip on this computer"
+		}
+		if a.button("calcrestore", back, "Restore", "", free, false) {
+			a.do(a.restore)
+		}
+		if a.over(back) {
+			a.hint = "Put the files of a backup back on the calculator"
+		}
+	}
 	top := max(y+4, bottom-28-40)
 	big := rect4{x, top, w, max(18, bottom-28-top)}
 	switch {

@@ -1,5 +1,10 @@
 # Changes
 
+## 2.17.0
+- Emulators, a new page: programs by other people that play the games of 15 old consoles, PICO-8 and the TI-84 on the calculator. Get opens the download, Send puts it on the calculator, Add games sends your own games with the right names. Nothing of them is part of this app.
+- Back up, on the Calculator page: saves every file and folder of the calculator in one .zip on the computer. The app reads the finished backup again to check it.
+- Restore puts a backup back: only what is missing, or everything. Files that are not in the backup stay.
+
 ## 2.16.0
 - C with blocks, on the Write page: put a program together by clicking or dragging blocks, and fill in the white places. It is the same program as the text, so you can switch between C and blocks at any time, and every C program can be opened as blocks.
 - In small windows the buttons of the Write page no longer cover each other.
