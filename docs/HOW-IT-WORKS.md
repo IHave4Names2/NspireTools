@@ -1,6 +1,6 @@
 # How NspireTools works
 
-A Windows program for the TI-Nspire CX II (it was called TI2TNS before version 2.0). It has five pages:
+A Windows and Linux program for the TI-Nspire CX II (it was called TI2TNS before version 2.0). It has five pages:
 - **Convert** turns TI-83 / TI-84 family programs and games into `.tns` files, and Lua games for the TI-Nspire into programs that the shell can start.
 - **Write programs (compiler)** is an editor that compiles C, Lua or TI-BASIC into a `.tns`. Nothing else needs to be installed.
 - **Calculator** connects to a TI-Nspire CX II with its USB cable: browse, send, save to the computer, rename, delete, make folders, take a picture of the screen.
@@ -31,7 +31,7 @@ Files live in the `test` folder of the app's data, and a name cannot lead out of
 `simwhere.go` finds the line of a crash: the built-in compiler hands over its line table, and GCC writes one with `-g1`, which does not end up in the `.tns`.
 
 ## The link to the calculator
-`usb_windows.go` opens the calculator through WinUSB, the general driver Windows gives a CX II by itself. `calclink.go` speaks its language,
+`usb_windows.go` opens the calculator through WinUSB, the general driver Windows gives a CX II by itself. On Linux `usb_linux.go` uses the kernel's `/dev/bus/usb`, which needs a udev rule once. `calclink.go` speaks its language,
 `calcpage.go` is the page. Only one program can have the calculator at a time, so close TI's software and browser tabs that are connected to it.
 Only the CX II family (USB 0451:E022) is supported, not older models. It cannot install an operating system.
 `calc_test.go` has a pretend calculator that everything is tested against; it was written without a real one at hand.
@@ -45,7 +45,7 @@ changes the text through the editor, so undo, saving and compiling are the same.
 character except spaces, line ends and braces. C without a block of its own is kept as it is, in a block with text.
 
 ## The compiler
-The window is drawn by the app itself in large pixels (`app.go`, `pages.go`, `canvas.go`, `textedit.go`; only `app_windows.go` is Windows code).
+The window is drawn by the app itself in large pixels (`app.go`, `pages.go`, `canvas.go`, `textedit.go`; only `app_windows.go` is Windows code). On Linux, `x11_linux.go` speaks the X11 protocol itself and `app_linux.go` is the window; file dialogs come from zenity or kdialog, or from `dialogs_linux.go` when neither is there. `system.go` has the other differences.
 It opens full screen; F11 switches to a normal window and Ctrl with + or - changes the pixel size. The two small calculators at the top
 switch between the colors of the CX II (white and black) and the CX II CAS (black and blue); + makes your own (`colors.go`).
 Settings (`settings.go`) has its own button at the top. They are kept in `NspireTools/settings.txt` in the user's config folder (`%AppData%`).
@@ -103,7 +103,7 @@ Nothing in the game is changed. `on.save` and `on.restore` use a file `NAME.sav.
 - Assembly games that use TI system routines this player does not have. Its menu lists the missing routine numbers.
 
 ## Updating
-Download the newer `NspireTools-v....exe` and press **Update** in the app you already have. It looks in the Downloads folder and otherwise
+Download the newer `NspireTools-v....exe` (on Linux `NspireTools-v...-linux.tar.gz`) and press **Update** in the app you already have. It looks in the Downloads folder and otherwise
 asks for the file; dropping the file on the window works too. The new version is tried first, then takes the place of the old one
 and opens again with your file list. Older copies of the app and the file you downloaded are deleted afterwards (Settings, General turns that off). Files you added and converted are not touched. The app never goes online by itself.
 For a new release, raise `version` in `update.go` and the four numbers in `res/app.rc`; see CONTRIBUTING.md.
@@ -111,6 +111,7 @@ For a new release, raise `version` in `update.go` and the four numbers in `res/a
 ## Building
     go test .
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.17.0.exe .
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-compressdwarf=false" -o NspireTools .
 On Linux or macOS `go build` gives a command-line version; `-compile game.c` runs the compiler.
 The calculator-side players are prebuilt in `runner/player.bin`, `runner/ceplayer.bin`, `runner/clib.bin` and `runner/luaplayer.bin`; `python3 runner/build.py` rebuilds them (clang and lld).
 `gcc runner/plat_host.c runner/ti.c runner/z80.c -o host` makes a version that runs on a PC for testing

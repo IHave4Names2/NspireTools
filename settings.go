@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // prefs are the choices kept between starts, besides colors, size and folder.
@@ -257,11 +258,36 @@ func (a *app) drawSettings(v *settingsView, done func(int)) {
 		if a.button("setfolder", rect4{x + 90, y, 120, 19}, "Settings file", "folder", a.settings != "", false) {
 			a.do(func() { a.store(); a.p.openFolder(filepath.Dir(a.settings)) })
 		}
+		if sys.id == "linux" {
+			exe, _ := selfPath()
+			if time.Since(menuSeen) > time.Second {
+				menuSeen, menuOn = time.Now(), inMenu(exe)
+			}
+			t := "Add to menu"
+			if menuOn {
+				t = "In the menu"
+			}
+			r := rect4{x + 216, y, 100, 19}
+			if a.button("setmenu", r, t, "", true, false) {
+				a.do(func() {
+					menuSeen = time.Time{}
+					if err := setMenu(exe, !menuOn); err != nil {
+						a.say("Menu", "That did not work: "+err.Error()+".")
+					}
+				})
+			}
+			if a.over(r) {
+				a.hint = "Puts NspireTools into the list of programs of your desktop, or takes it out again"
+			}
+		}
 	}
 	if changed {
 		a.do(func() { a.applyPrefs(); a.store() })
 	}
 }
+
+var menuOn bool // NspireTools is in the desktop's list of programs
+var menuSeen time.Time
 
 func (a *app) resetSettings() {
 	at := a.settingsAt

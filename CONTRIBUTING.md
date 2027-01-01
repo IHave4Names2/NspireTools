@@ -19,4 +19,4 @@ If you change something in `runner/`, also run `python3 runner/build.py` (needs 
 1. Raise `version` in `update.go` and the four version numbers in `res/app.rc`, then rebuild the resource file:
    `cd res && llvm-rc /fo app.res app.rc && llvm-cvtres /machine:x64 /out:../rsrc_windows_amd64.syso app.res`
 2. Add the changes to `CHANGELOG.md`.
-3. On GitHub: Releases, Draft a new release, and type a new tag such as `v2.17.1`. After you publish, `NspireTools-v2.17.1.exe` is built and attached by itself within a few minutes.
+3. On GitHub: Releases, Draft a new release, and type a new tag such as `v2.17.1`. After you publish, `NspireTools-v2.17.1.exe` and `NspireTools-v2.17.1-linux.tar.gz` are built and attached by themselves within a few minutes.

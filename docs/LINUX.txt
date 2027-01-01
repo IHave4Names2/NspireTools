@@ -1,0 +1,21 @@
+NSPIRETOOLS FOR LINUX
+
+START
+  Unpack the .tar.gz into a folder of your own, such as your home folder. Double-click NspireTools, or in a terminal:
+      ./NspireTools
+  If a double-click does nothing, right-click it, Properties, and allow it to run as a program.
+  Settings, About, Add to menu puts it into the list of programs of your desktop.
+
+WHAT IT NEEDS
+  A desktop on a computer with a 64-bit Intel or AMD processor. It works with X11, and on Wayland through XWayland,
+  which nearly every desktop has. Nothing has to be installed.
+
+THE CALCULATOR
+  Linux keeps the USB cable of the calculator to the administrator at first. The first time, the app offers to add a
+  rule that allows it, and your computer asks for your password. The rule is /etc/udev/rules.d/70-nspiretools.rules.
+
+UPDATES
+  Download the newer .tar.gz, leave it in Downloads, and press Update in the app.
+
+WITHOUT A WINDOW
+  ./NspireTools -h    converts and compiles from a terminal

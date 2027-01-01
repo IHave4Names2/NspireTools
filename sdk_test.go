@@ -283,6 +283,7 @@ func TestGCCNotes(t *testing.T) {
 }
 
 func TestGCCZip(t *testing.T) {
+	asWindows(t)
 	d := t.TempDir()
 	z := filepath.Join(d, "arm-gnu-toolchain-14.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip")
 	f, _ := os.Create(z)

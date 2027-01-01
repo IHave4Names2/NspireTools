@@ -878,7 +878,7 @@ func (a *app) sdkPage(r rect4) {
 		} else {
 			put("GCC is not on this computer. It is free; the Ndless part is already in this app.", l.text)
 			y += 4
-			put("1  Press Download GCC. Your browser gets the .zip from Arm. It is big. Leave it in Downloads.", l.dim)
+			put("1  Press Download GCC. Your browser gets the "+sys.gccExt+" from Arm. It is big. Leave it in Downloads.", l.dim)
 			y += 3
 			put("2  When it is finished, press Unpack.", l.dim)
 			if v.busy == "" && v.zip == "" && time.Since(v.peeked) > 3*time.Second { // it may have arrived
@@ -897,12 +897,12 @@ func (a *app) sdkPage(r rect4) {
 		get := rect4{x, bottom - 88, w, 20}
 		if a.button("gccget", get, "Download GCC", "add", true, v.zip == "") {
 			a.do(func() {
-				a.p.openFolder(gccZip)
-				v.msg = note{text: "Your browser downloads the .zip. When it is finished, press Unpack.", kind: 1}
+				a.p.openFolder(sys.gccURL)
+				v.msg = note{text: "Your browser downloads the " + sys.gccExt + ". When it is finished, press Unpack.", kind: 1}
 			})
 		}
 		if a.over(get) {
-			a.hint = "From Arm: " + path.Base(gccZip)
+			a.hint = "From Arm: " + path.Base(sys.gccURL)
 		}
 		if a.button("gccpage", b(3, 0), "Versions", "", true, false) {
 			a.do(func() { a.p.openFolder(gccPage) })
@@ -965,9 +965,9 @@ func (a *app) unpackGCC() {
 	}
 	file := findGCCZip(downloads())
 	if file == "" {
-		l := a.p.openFiles("Choose the .zip of the Arm GNU Toolchain", "Arm GNU Toolchain|*.zip||", false)
+		l := a.p.openFiles("Choose the "+sys.gccExt+" of the Arm GNU Toolchain", "Arm GNU Toolchain|*"+sys.gccExt+"||", false)
 		if len(l) == 0 {
-			v.msg = note{text: "There is no arm-gnu-toolchain-...-arm-none-eabi.zip in Downloads yet.", kind: 3}
+			v.msg = note{text: "There is no arm-gnu-toolchain-...-arm-none-eabi" + sys.gccExt + " in Downloads yet.", kind: 3}
 			return
 		}
 		file = l[0]
@@ -979,7 +979,10 @@ func (a *app) unpackGCC() {
 		tc, err := installGCC(ctx, file, dir, func(p int) {
 			a.post(func() {
 				if v.busy != "" {
-					v.busy = fmt.Sprintf("Unpacking GCC: %d%%. This takes a few minutes, because Windows checks every file.", p)
+					v.busy = fmt.Sprintf("Unpacking GCC: %d%%.", p)
+					if sys.id == "windows" {
+						v.busy += " This takes a few minutes, because Windows checks every file."
+					}
 				}
 			})
 		})
@@ -996,7 +999,7 @@ func (a *app) unpackGCC() {
 			}
 			v.tc, v.folder = tc, ""
 			a.store()
-			v.msg = note{text: "GCC " + tc.version + " is ready. The .zip in Downloads is no longer needed.", kind: 1}
+			v.msg = note{text: "GCC " + tc.version + " is ready. The " + sys.gccExt + " in Downloads is no longer needed.", kind: 1}
 		})
 	}()
 }

@@ -155,6 +155,8 @@ type browseInfo struct {
 	image       int32
 }
 
+const osName = "Windows"
+
 // window is the one window, and what app.go knows as its platform.
 type window struct {
 	h       uintptr

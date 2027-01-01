@@ -1,6 +1,6 @@
 package main
 
-// The whole interface, drawn by the program itself. app_windows.go only shows the picture and passes on keys and the mouse.
+// The whole interface, drawn by the program itself. app_windows.go and app_linux.go only show the picture and pass on keys and the mouse.
 
 import (
 	"fmt"

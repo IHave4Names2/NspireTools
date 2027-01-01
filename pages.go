@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -250,7 +251,7 @@ func (a *app) addFile(f string) {
 		return
 	}
 	switch strings.ToLower(filepath.Ext(f)) {
-	case ".exe":
+	case ".exe", ".gz":
 		if u, err := readUpdate(f); err != nil {
 			a.say("Update", filepath.Base(f)+": "+err.Error()+".")
 		} else {
@@ -828,10 +829,22 @@ func (a *app) close() {
 	a.keepSource(func() { a.p.quit() })
 }
 
+var downloadRe = regexp.MustCompile(`(?m)^XDG_DOWNLOAD_DIR="(.+)"`)
+
+func isFolder(p string) bool { st, err := os.Stat(p); return err == nil && st.IsDir() }
+
 func downloads() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
+	}
+	if c, err := os.UserConfigDir(); err == nil && sys.id == "linux" { // where it has its name in the user's language
+		b, _ := os.ReadFile(filepath.Join(c, "user-dirs.dirs"))
+		if m := downloadRe.FindStringSubmatch(string(b)); m != nil {
+			if d := strings.Replace(m[1], "$HOME", home, 1); isFolder(d) && filepath.Clean(d) != filepath.Clean(home) {
+				return filepath.Clean(d)
+			}
+		}
 	}
 	return filepath.Join(home, "Downloads")
 }
@@ -856,11 +869,11 @@ func (a *app) checkUpdate() {
 		a.offerUpdate(u)
 		return
 	}
-	a.ask("Update", "This is version "+version+". There is no newer NspireTools.exe in your Downloads folder.\n\nIs the new file somewhere else?", []string{"Choose file", "Close"}, func(n int) {
+	a.ask("Update", "This is version "+version+". There is no newer "+sys.updateName+" in your Downloads folder.\n\nIs the new file somewhere else?", []string{"Choose file", "Close"}, func(n int) {
 		if n != 0 {
 			return
 		}
-		f := a.p.openFiles("Choose the new NspireTools.exe", "NspireTools update|*.exe||", false)
+		f := a.p.openFiles("Choose the new "+sys.updateName, "NspireTools update|*"+sys.updateExt+"||", false)
 		if len(f) == 0 {
 			return
 		}
@@ -991,7 +1004,7 @@ func langKind(f string) int { // programs in text form last, so that their page 
 	return 0
 }
 
-const calcHelp = `FILES ON YOUR TI-NSPIRE CX II
+var calcHelp = forSystem(`FILES ON YOUR TI-NSPIRE CX II
 
 1. Plug the calculator in with its USB cable and turn it on.
 2. Close TI's software and any browser tab that uses the calculator. Only one program can have it at a time.
@@ -1031,9 +1044,7 @@ IF IT DOES NOT CONNECT
   by itself at power-on, leave it first with esc. The app keeps trying by itself.
   Pull the cable out, wait a moment, and plug it back in.
   Try another USB port or cable. Some cables only charge.
-  If it says the calculator has another driver: open Device Manager in Windows, right-click the
-  calculator, choose Uninstall device, and plug it in again. Windows then picks its own driver.
-  The message at the bottom says what went wrong. Copy puts it on the clipboard.
+{DRIVER}  The message at the bottom says what went wrong. Copy puts it on the clipboard.
 
 This app cannot install or change the calculator's operating system.
-`
+`)

@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-var theBus usbBus // set by usb_windows.go
+var theBus usbBus // set by usb_windows.go or usb_linux.go
 
 type outgoing struct {
 	local, remote string // remote is below the open folder
@@ -52,6 +52,7 @@ type calcView struct {
 	queue   []string
 	direct  []outgoing // files with their full place on the calculator
 	tell    []note     // shown after they arrived
+	asked   bool       // about the permission on Linux
 
 	scanned, scanning bool // the list of games on the Shell page
 }
@@ -172,10 +173,10 @@ func (a *app) pump() {
 
 // notThere explains what to do when Windows does not list the calculator at all.
 func (v *calcView) notThere() {
-	n := []note{{text: "Windows does not see the calculator.", kind: 2},
+	n := []note{{text: osName + " does not see the calculator.", kind: 2},
 		{text: "1. On the calculator, leave the shell (esc) or the game and wait for the home screen. 2. Pull the cable out of both ends. 3. Plug it in again, straight into the computer. 4. Try another cable: many only charge."}}
 	if v.found.sick {
-		n = []note{{text: "Something is plugged in, but Windows gets no answer from it. This happens when the shell or a game was open while the cable went in.", kind: 2},
+		n = []note{{text: "Something is plugged in, but " + osName + " gets no answer from it. This happens when the shell or a game was open while the cable went in.", kind: 2},
 			{text: "Leave the shell (esc) or the game, go to the home screen, pull the cable out and plug it in again. If that does not help, press the reset button on the back of the calculator, then install Ndless again if it is gone."}}
 	}
 	all := v.found.all
@@ -190,7 +191,7 @@ var retryAfter = 4 * time.Second
 func (a *app) connectCalc() {
 	v := &a.calc
 	if v.bus == nil {
-		v.log.set(note{text: "Connecting to a calculator only works on Windows.", kind: 2})
+		v.log.set(note{text: "Connecting to a calculator only works on Windows and Linux.", kind: 2})
 		return
 	}
 	if v.on || v.busy != "" {
@@ -229,11 +230,17 @@ func (a *app) connectCalc() {
 			if err != nil {
 				n := []note{{text: "Not connected: " + err.Error() + ".", kind: 2}}
 				if isBroken(err) {
-					n[0].text = "Windows sees the calculator, but it does not answer. Is a game or the shell open on it? Leave it (esc leaves the shell) and go to the home screen."
+					n[0].text = osName + " sees the calculator, but it does not answer. Is a game or the shell open on it? Leave it (esc leaves the shell) and go to the home screen."
 					n = append(n, note{text: "The calculator cannot use the cable while a program for Ndless runs. The app keeps trying by itself."},
 						note{text: "If it is on the home screen already: pull the cable out, wait a moment, and plug it back in. Close TI's software and browser tabs that use the calculator."})
 				} else if errors.Is(err, errTaken) {
 					n = append(n, note{text: "A second NspireTools window counts too. The app keeps trying by itself."})
+				} else if errors.Is(err, errRights) {
+					n = append(n, note{text: "It needs a permission, once. Press Connect to give it."})
+					if !v.asked && a.modal == nil {
+						v.asked = true
+						a.do(a.askRights)
+					}
 				} else if errors.Is(err, errOtherDriver) {
 					n = append(n, note{text: "Press F1 to see what to do about it."})
 				}
@@ -251,7 +258,7 @@ func (a *app) connectCalc() {
 				if v.fails++; v.fails == 1 { // the later tries are quiet
 					a.finished(false, "")
 				}
-				if !errors.Is(err, errOtherDriver) {
+				if !errors.Is(err, errOtherDriver) && !errors.Is(err, errRights) {
 					v.again = time.Now().Add(retryAfter)
 				}
 				return
@@ -266,7 +273,43 @@ func (a *app) connectCalc() {
 	})
 }
 
-var errOtherDriver = errors.New("Windows does not let this app use the calculator, because it has another driver")
+var errOtherDriver = errors.New(osName + " does not let this app use the calculator, because it has another driver")
+
+// errRights: Linux only lets the administrator use the calculator until a rule allows it.
+var errRights = errors.New("Linux does not let this app use the calculator yet")
+
+// askRights offers to add the rule that lets everyone at this computer use the calculator.
+func (a *app) askRights() {
+	v := &a.calc
+	b, ok := v.bus.(interface {
+		command() string
+		allow() error
+	})
+	if !ok {
+		return
+	}
+	a.ask("Permission", "Linux keeps the USB cable of the calculator to the administrator until a rule allows it for you.\n\nNspireTools can add that rule now, once and for always. Your computer asks for your password; NspireTools does not see it.", []string{"Allow", "Copy command", "Not now"}, func(n int) {
+		switch n {
+		case 0:
+			v.log.set(note{text: "Waiting for your password...", kind: 4})
+			go func() {
+				err := b.allow()
+				a.post(func() {
+					if err != nil {
+						v.log.set(note{text: "No permission yet: " + err.Error() + ".", kind: 2}, note{text: "You can also do it in a terminal: press Connect, then Copy command, and paste it there."})
+						return
+					}
+					v.log.set(note{text: "Allowed. Connecting...", kind: 1})
+					v.fails, v.asked = 0, false
+					a.do(a.connectCalc)
+				})
+			}()
+		case 1:
+			a.p.setClipboard(b.command())
+			v.log.set(note{text: "Copied. Paste it in a terminal, then press Connect."})
+		}
+	})
+}
 
 func (in calcInfo) model() string {
 	s := "TI-Nspire CX II"
@@ -425,7 +468,7 @@ func (a *app) getReady() {
 	}
 	if v.bus == nil {
 		v.queue, v.direct = nil, nil
-		v.log.set(note{text: "Sending to a calculator only works on Windows.", kind: 2})
+		v.log.set(note{text: "Sending to a calculator only works on Windows and Linux.", kind: 2})
 		return
 	}
 	if !v.on {
@@ -1032,7 +1075,7 @@ func (a *app) calcPage(r rect4) {
 		t := "Plug the calculator in with its USB cable and turn it on."
 		switch {
 		case v.bus == nil:
-			t = "Connecting to a calculator only works on Windows."
+			t = "Connecting to a calculator only works on Windows and Linux."
 		case v.busy != "":
 			t = "Connecting..."
 		case v.found.here:
@@ -1041,7 +1084,7 @@ func (a *app) calcPage(r rect4) {
 				t = "The calculator is plugged in but does not answer. Leave the shell (esc) or the game that is open on it. The app keeps trying."
 			}
 		case v.found.sick:
-			t = "Something is plugged in, but Windows gets no answer from it. Leave the shell (esc) or the game on the calculator, then plug the cable in again."
+			t = "Something is plugged in, but " + osName + " gets no answer from it. Leave the shell (esc) or the game on the calculator, then plug the cable in again."
 		case v.found.old:
 			t = "This is an older TI-Nspire. The app can only connect to a CX II."
 		}
@@ -1110,6 +1153,7 @@ func (a *app) calcPage(r rect4) {
 		}
 	default:
 		if a.button("calcon", big, "Connect", "play", v.bus != nil && v.busy == "", true) {
+			v.asked = false
 			a.do(a.connectCalc)
 		}
 	}

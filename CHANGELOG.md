@@ -5,6 +5,11 @@
 - Back up, on the Calculator page: saves every file and folder of the calculator in one .zip on the computer. The app reads the finished backup again to check it.
 - Restore puts a backup back: only what is missing, or everything. Files that are not in the backup stay.
 
+### 2.17.0 for Linux
+- NspireTools for Linux: the same app with all its pages, in one file that needs nothing installed. It works with X11, and on Wayland through XWayland.
+- On Linux the calculator connects over USB after a permission that the app offers to add, files can be dragged in, Update takes the new .tar.gz from Downloads, and Settings, About has a button for the desktop's menu.
+- The Ndless SDK tab takes Arm's .tar.xz for Linux.
+
 ## 2.16.0
 - C with blocks, on the Write page: put a program together by clicking or dragging blocks, and fill in the white places. It is the same program as the text, so you can switch between C and blocks at any time, and every C program can be opened as blocks.
 - In small windows the buttons of the Write page no longer cover each other.

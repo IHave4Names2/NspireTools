@@ -60,9 +60,34 @@ jobs:
           name: NspireTools
           path: NspireTools-v*.exe
 
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Build
+        run: |
+          v=$(sed -n 's/^const version = "\(.*\)"$/\1/p' update.go)
+          mkdir -p pack/NspireTools
+          CGO_ENABLED=0 go build -trimpath -ldflags "-compressdwarf=false" -o pack/NspireTools/NspireTools .
+          cp docs/LINUX.txt pack/NspireTools/README.txt
+          tar -C pack --owner=0 --group=0 -czf "NspireTools-v$v-linux.tar.gz" NspireTools
+      - name: Let the app check itself
+        run: |
+          code=0
+          pack/NspireTools/NspireTools --check || code=$?
+          test $code = 42
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NspireTools-linux
+          path: NspireTools-v*-linux.tar.gz
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, windows]
+    needs: [test, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -75,9 +100,10 @@ jobs:
         run: grep -qF "const version = \"${TAG#v}\"" update.go
       - uses: actions/download-artifact@v7
         with:
-          name: NspireTools
-      - run: sha256sum NspireTools-v*.exe > SHA256.txt
+          pattern: NspireTools*
+          merge-multiple: true
+      - run: sha256sum NspireTools-v*.exe NspireTools-v*.tar.gz > SHA256.txt
       - name: Attach the app to the release
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "NspireTools ${TAG#v}" --generate-notes
-          gh release upload "$TAG" NspireTools-v*.exe SHA256.txt --clobber
+          gh release upload "$TAG" NspireTools-v*.exe NspireTools-v*.tar.gz SHA256.txt --clobber

@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"debug/pe"
 	"errors"
 	"fmt"
 	"os"
@@ -88,6 +87,9 @@ func readUpdate(path string) (*update, error) {
 	if err != nil {
 		return nil, errors.New("the file cannot be opened")
 	}
+	if b, err = sys.program(b); err != nil {
+		return nil, err
+	}
 	v := versionIn(b)
 	if v == "" {
 		return nil, errors.New("this is not a NspireTools update")
@@ -95,14 +97,13 @@ func readUpdate(path string) (*update, error) {
 	return &update{path, v, b}, nil
 }
 
-// findUpdate looks for the newest NspireTools*.exe that is newer than this one.
+// findUpdate looks for the newest NspireTools file that is newer than this one.
 func findUpdate(dirs ...string) *update {
 	var best *update
 	for _, d := range dirs {
 		list, _ := os.ReadDir(d)
 		for _, e := range list {
-			n := strings.ToLower(e.Name())
-			if e.IsDir() || !(strings.HasPrefix(n, "ti2tns") || strings.HasPrefix(n, "nspiretools")) || !strings.HasSuffix(n, ".exe") {
+			if e.IsDir() || !sys.maybeUpdate(e.Name()) {
 				continue
 			}
 			u, err := readUpdate(filepath.Join(d, e.Name()))
@@ -123,25 +124,27 @@ func (u *update) install(exe string) error {
 	fresh, old := beside(exe, ".new"), beside(exe, ".old")
 	if err := os.WriteFile(fresh, u.data, 0o755); err != nil {
 		os.Remove(fresh)
-		return fmt.Errorf("%s cannot be changed. Move NspireTools.exe to a folder of your own and try again.%s", filepath.Dir(exe), blocked(err))
+		return fmt.Errorf("%s cannot be changed. Move NspireTools to a folder of your own and try again.%s", filepath.Dir(exe), blocked(err))
 	}
-	if runtime.GOOS == "windows" {
-		if f, err := pe.Open(fresh); err != nil {
-			os.Remove(fresh)
-			return errors.New("the update file is damaged. Download it again")
-		} else {
-			f.Close()
-		}
+	if err := sys.runs(fresh); err != nil {
+		os.Remove(fresh)
+		return err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, fresh, "--check")
-	if err := cmd.Run(); cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != checkOK {
+	err := cmd.Run()
+	for i := 0; i < 20 && errors.Is(err, syscall.Errno(26)) && runtime.GOOS == "linux"; i++ { // "text file busy": something still has it open
+		time.Sleep(100 * time.Millisecond)
+		cmd = exec.CommandContext(ctx, fresh, "--check")
+		err = cmd.Run()
+	}
+	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != checkOK {
 		os.Remove(fresh)
 		if why := blocked(err); why != "" {
 			return errors.New("nothing was changed." + why)
 		}
-		return errors.New("the new version did not start, so nothing was changed. The file may be damaged, or Windows or an antivirus program blocked it. Download it again")
+		return errors.New("the new version did not start, so nothing was changed. The file may be damaged, or " + osName + " or an antivirus program blocked it. Download it again")
 	}
 	os.Remove(old)
 	if err := os.Rename(exe, old); err != nil {
@@ -193,8 +196,6 @@ func blockedText(no uint32) string {
 
 /* ---- old files after an update ---- */
 
-var ourName = regexp.MustCompile(`(?i)^(nspiretools|ti2tns)( ?-? ?(copy|\(\d+\)|v?\d+(\.\d+)*))*\.exe$`)
-
 // leftovers lists the downloaded files that are of no use after an update: copies of this app that are not newer
 // than this version, in the given folders, and the file the update came from.
 func leftovers(exe, from string, dirs ...string) (out []string) {
@@ -211,13 +212,13 @@ func leftovers(exe, from string, dirs ...string) (out []string) {
 			out = append(out, f)
 		}
 	}
-	if from != "" && strings.EqualFold(filepath.Ext(from), ".exe") {
+	if from != "" && strings.HasSuffix(strings.ToLower(from), sys.updateExt) {
 		add(from)
 	}
 	for _, d := range dirs {
 		l, _ := os.ReadDir(d)
 		for _, e := range l {
-			if ourName.MatchString(e.Name()) {
+			if sys.ourName.MatchString(e.Name()) {
 				add(filepath.Join(d, e.Name()))
 			}
 		}

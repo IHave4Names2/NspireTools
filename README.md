@@ -1,6 +1,6 @@
 # NspireTools
 
-A Windows app for putting games on the **TI-Nspire CX II**: convert them, write them, send them, and give each one its own cartridge.
+An app for Windows and Linux for putting games on the **TI-Nspire CX II**: convert them, write them, send them, and give each one its own cartridge.
 
 ![The shell on the calculator](docs/images/shell.png)
 
@@ -36,8 +36,16 @@ The games in the pictures are examples and are not included. The pictures of the
 
 ## Get it
 
+**Windows**
+
 1. Download `NspireTools-v....exe` (the newest version) from [Releases](../../releases/latest).
 2. Open it. There is no installer.
+
+**Linux**
+
+1. Download `NspireTools-v...-linux.tar.gz` from [Releases](../../releases/latest) and unpack it into a folder of your own.
+2. Open `NspireTools`, or start it in a terminal with `./NspireTools`. Nothing has to be installed. It needs a desktop with X11 or XWayland.
+3. The first time the calculator is plugged in, the app offers to add the permission Linux wants for its USB cable.
 
 Windows may say that it does not know the app, because it is not signed by a paid certificate. If you got the file from this page, choose **More info**, then **Run anyway**. You can also build it yourself, see below.
 
@@ -47,10 +55,10 @@ To update, download the newer file and press **Update** in the app you already h
 
 | | |
 |---|---|
-| Computer | Windows, 64-bit |
+| Computer | Windows or Linux, 64-bit |
 | Calculator | TI-Nspire CX II or CX II CAS. Older models are not supported by the USB page |
 | [Ndless](https://ndless.me) | For assembly, CE, C, C++ and converted Lua games, and for the shell |
-| GCC | Only for C++, assembly and SDK projects: the free [Arm GNU Toolchain](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm), `.zip` for Windows, `arm-none-eabi` |
+| GCC | Only for C++, assembly and SDK projects: the free [Arm GNU Toolchain](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm), `.zip` for Windows or `.tar.xz` for Linux, `arm-none-eabi` |
 | No Ndless | Converted TI-BASIC programs and normal Lua documents |
 
 ## Please know
@@ -70,7 +78,7 @@ go test .
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -compressdwarf=false" -o NspireTools-v2.17.0.exe .
 ```
 
-On Windows, in PowerShell, leave out `GOOS=windows GOARCH=amd64`. On Linux and macOS, `go build` gives a command-line converter and compiler.
+On Windows, in PowerShell, leave out `GOOS=windows GOARCH=amd64`. For Linux, `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-compressdwarf=false" -o NspireTools .`. On macOS, `go build` gives a command-line converter and compiler.
 
 More in [How it works](docs/HOW-IT-WORKS.md) and [Contributing](CONTRIBUTING.md).
 

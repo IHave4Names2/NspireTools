@@ -61,7 +61,7 @@ func TestSDKPage(t *testing.T) {
 	}
 	dl := filepath.Join(home, "Downloads")
 	os.Mkdir(dl, 0o755)
-	z := filepath.Join(dl, "arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi.zip")
+	z := filepath.Join(dl, filepath.Base(sys.gccURL))
 	os.WriteFile(z+".crdownload", nil, 0o644)
 	a.sdk.peeked = time.Time{}
 	a.handle(input{})

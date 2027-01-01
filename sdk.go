@@ -30,11 +30,7 @@ import (
 //go:embed sdk.zip
 var sdkZip []byte
 
-// The .zip for Windows, as Arm's install guide (learn.arm.com/install-guides/gcc/arm-gnu) links it, and the list of all versions.
-const (
-	gccZip  = "https://gitlab.arm.com/api/v4/projects/10698/packages/generic/gnu-toolchain/15.3.rel1/arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi.zip"
-	gccPage = "https://gitlab.arm.com/tooling/gnu-toolchains-for-arm"
-)
+const gccPage = "https://gitlab.arm.com/tooling/gnu-toolchains-for-arm"
 
 func sdkID() string {
 	s := sha256.Sum256(sdkZip)
@@ -148,13 +144,13 @@ func (t *toolchain) check() error {
 	return nil
 }
 
-// findGCCZip gives the toolchain's .zip in Downloads.
+// findGCCZip gives the toolchain's .zip or .tar.xz in Downloads.
 func findGCCZip(dir string) string {
 	l, _ := os.ReadDir(dir)
 	best := ""
 	for _, e := range l {
 		n := strings.ToLower(e.Name())
-		if strings.HasPrefix(n, "arm-gnu-toolchain") && strings.Contains(n, "arm-none-eabi") && strings.HasSuffix(n, ".zip") && (runtime.GOOS != "windows" || strings.Contains(n, "mingw")) {
+		if strings.HasPrefix(n, "arm-gnu-toolchain") && strings.Contains(n, "arm-none-eabi") && strings.HasSuffix(n, sys.gccExt) && (runtime.GOOS != "windows" || strings.Contains(n, "mingw")) && (sys.id != "linux" || strings.Contains(n, "-"+linuxArch()+"-arm-none")) {
 			if st, err := e.Info(); err != nil || st.Size() < 100 { // Firefox makes an empty file while it is downloading
 				continue
 			}
@@ -250,17 +246,23 @@ func unpackZip(ctx context.Context, r *zip.Reader, dir string, want func(string)
 	return nil
 }
 
-// installGCC unpacks the toolchain's .zip into dir.
+// installGCC unpacks the toolchain's .zip or .tar.xz into dir.
 func installGCC(ctx context.Context, file, dir string, done func(int)) (*toolchain, error) {
-	r, err := zip.OpenReader(file)
-	if err != nil {
-		return nil, errors.New("this .zip cannot be read. If it is still downloading, wait until it is finished")
-	}
-	defer r.Close()
 	part := dir + ".part"
 	os.RemoveAll(part)
-	if err = unpackZip(ctx, &r.Reader, part, gccPart, done); err == nil && gccIn(part, 2) == "" {
-		err = errors.New("there is no " + exeName("arm-none-eabi-gcc") + " in it. Get the .zip for Windows hosts, bare-metal target (arm-none-eabi)")
+	var err error
+	if strings.HasSuffix(strings.ToLower(file), ".xz") {
+		err = unpackTarXZ(ctx, file, part, gccPart, done)
+	} else {
+		r, e := zip.OpenReader(file)
+		if e != nil {
+			return nil, errors.New("this .zip cannot be read. If it is still downloading, wait until it is finished")
+		}
+		defer r.Close()
+		err = unpackZip(ctx, &r.Reader, part, gccPart, done)
+	}
+	if err == nil && gccIn(part, 2) == "" {
+		err = errors.New("there is no " + exeName("arm-none-eabi-gcc") + " in it. Get the " + sys.gccKind + ", bare-metal target (arm-none-eabi)")
 	}
 	if err != nil {
 		os.RemoveAll(part)

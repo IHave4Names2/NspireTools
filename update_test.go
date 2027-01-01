@@ -10,6 +10,7 @@ import (
 )
 
 func TestUpdate(t *testing.T) {
+	asWindows(t)
 	if !newer("1.10.0", "1.9.9") || newer("1.3.0", "1.3.0") || newer("1.2.9", "1.3.0") {
 		t.Fatal("version order")
 	}
@@ -59,6 +60,7 @@ func TestUpdate(t *testing.T) {
 }
 
 func TestLeftovers(t *testing.T) {
+	asWindows(t)
 	d, home, other := t.TempDir(), t.TempDir(), t.TempDir()
 	put := func(dir, name, ver string) string {
 		f := filepath.Join(dir, name)
@@ -100,6 +102,7 @@ func TestLeftovers(t *testing.T) {
 }
 
 func TestAfterUpdate(t *testing.T) {
+	asWindows(t)
 	for _, on := range []bool{true, false} {
 		d, down := t.TempDir(), t.TempDir()
 		t.Setenv("HOME", d)
@@ -120,4 +123,10 @@ func TestAfterUpdate(t *testing.T) {
 			t.Fatal(on, err, a.log.String())
 		}
 	}
+}
+
+// asWindows lets a test use the files of the Windows version.
+func asWindows(t *testing.T) {
+	sys = windows
+	t.Cleanup(func() { sys = thisSystem() })
 }

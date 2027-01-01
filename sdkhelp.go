@@ -48,16 +48,15 @@ In a project, .S files and C or C++ files can be mixed. A mistake can crash the 
 costs a restart: press the reset button on the back, then start Ndless again.
 `
 
-const sdkHelp = `NDLESS SDK
+var sdkHelp = forSystem(`NDLESS SDK
 
 This tab does the work of the Ndless SDK with the same compiler, GCC: C, C++ and ARM assembly, programs
 of many files, and the libraries that come with the SDK. No Linux, make or Python is needed.
 
 GCC, ONCE
-  1. Download GCC gets the .zip from Arm with your browser. Leave it in Downloads and do not unzip it.
-     If that link stops working, Versions opens Arm's page. Click a version there and take the .zip for
-     Windows (mingw-w64) with arm-none-eabi in its name. The installer works, too: then press Look again.
-  2. Unpack takes the .zip from Downloads, without the parts for other processors. It needs a few hundred MB.
+  1. Download GCC gets the {EXT} from Arm with your browser. Leave it in Downloads and do not unpack it.
+     If that link stops working, Versions opens Arm's page. {WHICH}
+  2. Unpack takes the {EXT} from Downloads, without the parts for other processors. It needs a few hundred MB.
   Everything else is in this app: headers, nSDL, SDL_gfx, SDL_image, nspire-io, zlib, FreeType and the start
   code. The first build makes the libraries, which takes up to a minute.
   NspireTools never goes online by itself.
@@ -88,4 +87,4 @@ WHAT TO KNOW
   Programs written for old calculators may not support the CX II. In that case Ndless says so, or the
   picture is wrong: programs should use lcd_init and lcd_blit, not SCREEN_BASE_ADDRESS.
   nSDL and nspire-io are under the GNU LGPL. If you share a program that uses them, say so and add the source.
-`
+`)

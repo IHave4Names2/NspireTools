@@ -31,8 +31,8 @@ type usbBus interface {
 type usbFound struct {
 	here  bool   // a CX II is plugged in
 	old   bool   // another TI-Nspire is
-	about string // what Windows knows about it, for reports
-	sick  bool   // something is plugged in that Windows could not get an answer from
+	about string // what the system knows about it, for reports
+	sick  bool   // something is plugged in that the system could not get an answer from
 	all   string // everything of TI that was seen, and how much there is, for reports
 }
 
